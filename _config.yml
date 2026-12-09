@@ -37,6 +37,7 @@ exclude:
   - Gemfile.lock
   - vendor
   - scripts
+  - examples
   - node_modules
   - CONTRIBUTING.md
 
