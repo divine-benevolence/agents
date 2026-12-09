@@ -263,10 +263,10 @@ def execute_with_safety(tool_call):
 
 Tools give agents hands to interact with the world. But without memory, every interaction starts from scratch. Let's explore how agents remember.
 
-**Next: [Chapter 6 — Memory Systems →](./06_memory_systems.md)**
+**Next: [Chapter 6 — Memory Systems →](./07_memory_systems.md)**
 
 ---
 
-[← Previous: Chapter 4 — The Agent Loop](./04_the_agent_loop.md) · [Next: Chapter 6 — Memory Systems →](./06_memory_systems.md)
+[← Previous: Chapter 4 — The Agent Loop](./04_the_agent_loop.md) · [Next: Chapter 6 — Memory Systems →](./07_memory_systems.md)
 
 *Last updated: April 2026*

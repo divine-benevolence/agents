@@ -232,6 +232,6 @@ You've read the guide. Now go build something.
 
 ---
 
-[← Previous: Chapter 13 — Open Source Landscape](./13_open_source_landscape.md) · [Back to Table of Contents →](./README.md)
+[← Previous: Chapter 13 — Open Source Landscape](./21_open_source_landscape.md) · [Back to Table of Contents →](./README.md)
 
 *Last updated: April 2026*

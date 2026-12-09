@@ -16,19 +16,19 @@ You know machine learning. You understand transformers, LLMs, and prompt enginee
 | 3 | [Anatomy of an Agent](./03_anatomy_of_an_agent.md) | The 4 pillars: LLM brain, tools, memory, planning |
 | 4 | [The Agent Loop (Heartbeat)](./04_the_agent_loop.md) | Observe → think → act cycle, autonomous execution, the "heartbeat" |
 | **Core Capabilities** | | |
-| 5 | [Tools & Function Calling](./05_tools_and_function_calling.md) | What tools are, function calling APIs, MCP protocol, building custom tools |
-| 6 | [Memory Systems](./06_memory_systems.md) | Working memory, short-term, long-term, vector stores, RAG integration |
-| 7 | [Planning & Reasoning](./07_planning_and_reasoning.md) | Chain-of-Thought, ReAct, Reflexion, task decomposition, self-correction |
+| 5 | [Tools & Function Calling](./06_tools_mcp_and_skills.md) | What tools are, function calling APIs, MCP protocol, building custom tools |
+| 6 | [Memory Systems](./07_memory_systems.md) | Working memory, short-term, long-term, vector stores, RAG integration |
+| 7 | [Planning & Reasoning](./08_planning_and_reasoning.md) | Chain-of-Thought, ReAct, Reflexion, task decomposition, self-correction |
 | **Scaling Up** | | |
-| 8 | [Multi-Agent Systems](./08_multi_agent_systems.md) | Communication patterns, delegation, supervisor & swarm architectures |
-| 9 | [Agentic Frameworks & SDKs](./09_agentic_frameworks.md) | LangGraph, CrewAI, AutoGen, OpenAI Agents SDK — compared with code |
+| 8 | [Multi-Agent Systems](./09_multi_agent_systems.md) | Communication patterns, delegation, supervisor & swarm architectures |
+| 9 | [Agentic Frameworks & SDKs](./13_agentic_frameworks.md) | LangGraph, CrewAI, AutoGen, OpenAI Agents SDK — compared with code |
 | **Hands-On** | | |
-| 10 | [Build Your First Agent](./10_build_your_first_agent.md) | Step-by-step tutorial: research assistant with OpenAI SDK + LangGraph |
-| 11 | [Agentic Design Patterns](./11_agentic_design_patterns.md) | Router, orchestrator-worker, evaluator-optimizer, human-in-the-loop |
+| 10 | [Build Your First Agent](./14_build_your_first_agent.md) | Step-by-step tutorial: research assistant with OpenAI SDK + LangGraph |
+| 11 | [Agentic Design Patterns](./16_agentic_design_patterns.md) | Router, orchestrator-worker, evaluator-optimizer, human-in-the-loop |
 | **Production & Career** | | |
-| 12 | [Deployment & Production](./12_deployment_and_production.md) | Observability, cost management, safety guardrails, error handling |
-| 13 | [Open Source Landscape](./13_open_source_landscape.md) | 30+ curated projects: frameworks, agent apps, benchmarks, infra |
-| 14 | [Career Guide](./14_career_guide.md) | Skills roadmap, portfolio projects, interview topics, companies hiring |
+| 12 | [Deployment & Production](./17_production_and_runtime.md) | Observability, cost management, safety guardrails, error handling |
+| 13 | [Open Source Landscape](./21_open_source_landscape.md) | 30+ curated projects: frameworks, agent apps, benchmarks, infra |
+| 14 | [Career Guide](./22_career_guide.md) | Skills roadmap, portfolio projects, interview topics, companies hiring |
 
 ## 🗺️ Learning Path
 
@@ -54,8 +54,8 @@ You know machine learning. You understand transformers, LLMs, and prompt enginee
 ### Path A: "I just want to build something" (3 chapters)
 
 1. [01 — What Are Agents?](./01_what_are_agents.md) — get the mental model
-2. [09 — Agentic Frameworks](./09_agentic_frameworks.md) — pick your SDK
-3. [10 — Build Your First Agent](./10_build_your_first_agent.md) — hands-on tutorial
+2. [09 — Agentic Frameworks](./13_agentic_frameworks.md) — pick your SDK
+3. [10 — Build Your First Agent](./14_build_your_first_agent.md) — hands-on tutorial
 
 ### Path B: "I want deep understanding" (full guide)
 
@@ -64,9 +64,9 @@ Read chapters 1 through 14 in order. Each builds on the previous.
 ### Path C: "I'm preparing for interviews" (4 chapters)
 
 1. [03 — Anatomy of an Agent](./03_anatomy_of_an_agent.md) — core concepts
-2. [11 — Agentic Design Patterns](./11_agentic_design_patterns.md) — system design
-3. [13 — Open Source Landscape](./13_open_source_landscape.md) — know the ecosystem
-4. [14 — Career Guide](./14_career_guide.md) — interview prep
+2. [11 — Agentic Design Patterns](./16_agentic_design_patterns.md) — system design
+3. [13 — Open Source Landscape](./21_open_source_landscape.md) — know the ecosystem
+4. [14 — Career Guide](./22_career_guide.md) — interview prep
 
 ## 📚 Prerequisites
 

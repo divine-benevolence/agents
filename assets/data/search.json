@@ -1,0 +1,35 @@
+---
+layout: null
+sitemap: false
+---
+{%- comment -%}
+  ⌘K search index: every chapter plus its ## and ### headings (raw markdown;
+  the browser derives kramdown-style anchor ids). Code fences are skipped.
+{%- endcomment -%}
+{"chapters":[
+{%- for c in site.data.chapters.chapters -%}
+  {%- assign path = c.slug | append: '.md' -%}
+  {%- assign p = site.pages | where: "path", path | first -%}
+  {"num":{{ c.num | jsonify }},"slug":{{ c.slug | jsonify }},"title":{{ c.title | jsonify }},"summary":{{ c.summary | jsonify }},"headings":[
+  {%- if p -%}
+    {%- assign lines = p.content | split: "
+" -%}
+    {%- assign infence = false -%}
+    {%- assign first = true -%}
+    {%- for line in lines -%}
+      {%- assign l3 = line | slice: 0, 3 -%}
+      {%- assign l4 = line | slice: 0, 4 -%}
+      {%- if l3 == '```' -%}
+        {%- if infence -%}{%- assign infence = false -%}{%- else -%}{%- assign infence = true -%}{%- endif -%}
+      {%- elsif infence == false and l3 == '## ' or infence == false and l4 == '### ' -%}
+        {%- assign t = line | remove_first: '### ' | remove_first: '## ' | strip -%}
+        {%- unless first -%},{%- endunless -%}{{ t | jsonify }}{%- assign first = false -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+  ]}{% unless forloop.last %},{% endunless %}
+{%- endfor -%}
+],"extras":[
+  {"title":"Glossary & concept map","summary":"Every agent term, searchable, with a concept map and flashcards.","url":"/glossary"},
+  {"title":"Interactive labs","summary":"All the hands-on simulators and playgrounds in one place.","url":"/labs"}
+]}

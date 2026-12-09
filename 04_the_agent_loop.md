@@ -235,10 +235,10 @@ Every framework implements the agent loop differently, but the concept is identi
 
 The agent loop drives the agent, but **tools** are what give it real-world power. Let's deep-dive into how tools work, how function calling is implemented, and how to build your own.
 
-**Next: [Chapter 5 — Tools & Function Calling →](./05_tools_and_function_calling.md)**
+**Next: [Chapter 5 — Tools & Function Calling →](./06_tools_mcp_and_skills.md)**
 
 ---
 
-[← Previous: Chapter 3 — Anatomy of an Agent](./03_anatomy_of_an_agent.md) · [Next: Chapter 5 — Tools & Function Calling →](./05_tools_and_function_calling.md)
+[← Previous: Chapter 3 — Anatomy of an Agent](./03_anatomy_of_an_agent.md) · [Next: Chapter 5 — Tools & Function Calling →](./06_tools_mcp_and_skills.md)
 
 *Last updated: April 2026*

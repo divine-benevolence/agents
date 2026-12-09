@@ -228,10 +228,10 @@ Agents communicate through **messages** — structured data passed between them.
 
 Now that you understand agent architectures from single to multi-agent, let's survey the frameworks and SDKs that make building agents practical.
 
-**Next: [Chapter 9 — Agentic Frameworks & SDKs →](./09_agentic_frameworks.md)**
+**Next: [Chapter 9 — Agentic Frameworks & SDKs →](./13_agentic_frameworks.md)**
 
 ---
 
-[← Previous: Chapter 7 — Planning & Reasoning](./07_planning_and_reasoning.md) · [Next: Chapter 9 — Agentic Frameworks & SDKs →](./09_agentic_frameworks.md)
+[← Previous: Chapter 7 — Planning & Reasoning](./08_planning_and_reasoning.md) · [Next: Chapter 9 — Agentic Frameworks & SDKs →](./13_agentic_frameworks.md)
 
 *Last updated: April 2026*

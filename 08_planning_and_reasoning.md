@@ -298,10 +298,10 @@ subtasks = decompose_task("Create a data analysis report on Q4 sales")
 
 So far we've covered single agents. But what happens when you need **multiple agents** working together? That's multi-agent systems.
 
-**Next: [Chapter 8 — Multi-Agent Systems →](./08_multi_agent_systems.md)**
+**Next: [Chapter 8 — Multi-Agent Systems →](./09_multi_agent_systems.md)**
 
 ---
 
-[← Previous: Chapter 6 — Memory Systems](./06_memory_systems.md) · [Next: Chapter 8 — Multi-Agent Systems →](./08_multi_agent_systems.md)
+[← Previous: Chapter 6 — Memory Systems](./07_memory_systems.md) · [Next: Chapter 8 — Multi-Agent Systems →](./09_multi_agent_systems.md)
 
 *Last updated: April 2026*

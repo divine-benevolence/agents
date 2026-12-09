@@ -293,10 +293,10 @@ result = agent.run("What's the weather like in Tokyo?")
 
 You've surveyed the frameworks. Now let's get hands-on — in the next chapter, you'll build a working research assistant agent from scratch using two frameworks side by side.
 
-**Next: [Chapter 10 — Build Your First Agent →](./10_build_your_first_agent.md)**
+**Next: [Chapter 10 — Build Your First Agent →](./14_build_your_first_agent.md)**
 
 ---
 
-[← Previous: Chapter 8 — Multi-Agent Systems](./08_multi_agent_systems.md) · [Next: Chapter 10 — Build Your First Agent →](./10_build_your_first_agent.md)
+[← Previous: Chapter 8 — Multi-Agent Systems](./09_multi_agent_systems.md) · [Next: Chapter 10 — Build Your First Agent →](./14_build_your_first_agent.md)
 
 *Last updated: April 2026*

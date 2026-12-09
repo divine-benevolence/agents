@@ -133,10 +133,10 @@ Key blog posts, papers, and resources every agent developer should read:
 
 You know the ecosystem. Now let's put it all together — how to build a career as an agent developer.
 
-**Next: [Chapter 14 — Career Guide →](./14_career_guide.md)**
+**Next: [Chapter 14 — Career Guide →](./22_career_guide.md)**
 
 ---
 
-[← Previous: Chapter 12 — Deployment & Production](./12_deployment_and_production.md) · [Next: Chapter 14 — Career Guide →](./14_career_guide.md)
+[← Previous: Chapter 12 — Deployment & Production](./17_production_and_runtime.md) · [Next: Chapter 14 — Career Guide →](./22_career_guide.md)
 
 *Last updated: April 2026*
