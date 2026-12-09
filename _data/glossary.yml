@@ -946,7 +946,7 @@ terms:
     cat: swarm
     ch: 11_agent_swarms
     rel: [shared-task-list, mailbox, subagent, peer-team]
-    def: "A Claude Code mode in which a lead spawns teammates, each a full agent with its own context. They share a task list with dependencies and file-locked claiming, and message each other directly. Unlike subagents, teammates talk to each other, not just to the lead."
+    def: "An experimental Claude Code mode in which a lead spawns teammates, each a full agent with its own context. They share a task list with dependencies, claim tasks from it, and message each other directly. Unlike subagents, teammates talk to each other, not just to the lead."
   - id: shared-task-list
     term: "Shared task list"
     aka: ["task board", "shared task board", "shared task lists"]
