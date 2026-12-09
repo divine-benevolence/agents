@@ -176,12 +176,12 @@ chapters:
     title: "Open Source Landscape"
     part: beyond
     minutes: 10
-    summary: "Curated frameworks, agent apps, protocols, memory, evals and benchmarks."
+    summary: "Frameworks, protocols, coding agents, sandboxes, evals and open models, and how to judge a project."
     redirect_from: 13_open_source_landscape
   - num: "22"
     slug: 22_career_guide
     title: "Career Guide"
     part: beyond
     minutes: 12
-    summary: "Skills roadmap, portfolio projects, interview topics and an action plan."
+    summary: "Roles, a skills roadmap, a portfolio built on evidence, interview preparation and a 12-week plan."
     redirect_from: 14_career_guide
