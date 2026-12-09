@@ -113,7 +113,7 @@ terms:
     term: "Long-horizon task"
     aka: ["long-horizon tasks", "long-horizon"]
     cat: foundations
-    ch: 16_agentic_design_patterns
+    ch: 20_training_agentic_models
     rel: [time-horizon, compaction, long-running-harness]
     def: "A task that needs many steps, often hours of work across several context windows. Long-horizon reliability is the frontier of agent engineering."
   - id: time-horizon
@@ -134,7 +134,7 @@ terms:
     term: "Ambient agent"
     aka: ["ambient agents", "event-driven agent"]
     cat: patterns
-    ch: 16_agentic_design_patterns
+    ch: 17_production_and_runtime
     rel: [background-agent, human-in-the-loop]
     def: "An agent triggered by events such as a new email, a failing CI run or a cron schedule rather than by a chat message. It works quietly and asks a human only when needed."
   - id: human-in-the-loop
@@ -256,7 +256,7 @@ terms:
     term: "Token budget"
     aka: ["token budgets"]
     cat: context
-    ch: 05_context_engineering
+    ch: 04_the_agent_loop
     rel: [context-window, effort-scaling, cost-per-task]
     def: "A cap on the tokens a step, an agent or a whole task may consume. Budgets bound cost and force the harness to compact, summarise or delegate."
   - id: context-rot
@@ -707,7 +707,7 @@ terms:
     term: "Task decomposition"
     aka: ["decomposition"]
     cat: planning
-    ch: 08_planning_and_reasoning
+    ch: 10_orchestration_engineering
     rel: [plan-and-execute, task-graph, orchestrator-worker]
     def: "Breaking a goal into smaller, verifiable subtasks. It is the first move of every planner and every orchestrator."
   - id: todo-list
@@ -1021,7 +1021,7 @@ terms:
     term: "Scheduler"
     aka: ["scheduling"]
     cat: orchestration
-    ch: 10_orchestration_engineering
+    ch: 15_build_a_multi_agent_orchestrator
     rel: [task-graph, concurrency-limit, work-claiming]
     def: "The component that decides which ready task runs next and on which agent, respecting dependencies, priorities, concurrency limits and budgets."
   - id: work-claiming
@@ -1104,7 +1104,7 @@ terms:
     term: "Cascading failure"
     aka: ["cascading failures"]
     cat: orchestration
-    ch: 10_orchestration_engineering
+    ch: 19_safety_and_security
     rel: [failure-isolation, context-poisoning, owasp-agentic]
     def: "One agent's error propagates through downstream agents that trust its output, amplifying into a system-wide failure. It is an OWASP agentic top-10 risk."
   - id: failure-isolation
@@ -1271,16 +1271,16 @@ terms:
     def: "Checks that run alongside an agent: validating inputs, outputs or tool calls against policy, and blocking, rewriting or escalating when something is off. They can be rules, classifiers or LLMs."
   - id: long-running-harness
     term: "Long-running agent harness"
-    aka: ["initializer agent", "progress file"]
+    aka: ["initializer agent", "progress file", "feature list"]
     cat: patterns
-    ch: 16_agentic_design_patterns
+    ch: 17_production_and_runtime
     rel: [note-taking, long-horizon, compaction]
     def: "A pattern for work spanning many context windows. An initializer agent sets up the environment, a feature list and a progress file; each later session reads them, makes incremental progress, commits, and updates the notes."
   - id: ralph-loop
     term: "Ralph loop"
     aka: ["Ralph Wiggum loop", "Ralph technique"]
     cat: patterns
-    ch: 16_agentic_design_patterns
+    ch: 17_production_and_runtime
     rel: [spec-driven, long-running-harness]
     def: "Run the same prompt in a loop (while true: agent < PROMPT.md) against a spec and test suite until the work converges. Crude but effective for greenfield builds; it needs strong tests."
   - id: steering
@@ -1301,7 +1301,7 @@ terms:
     term: "Best-of-N"
     aka: ["best-of-n sampling", "best of N"]
     cat: patterns
-    ch: 16_agentic_design_patterns
+    ch: 08_planning_and_reasoning
     rel: [self-consistency, llm-as-judge, test-time-compute]
     def: "Generate N candidate solutions, often in parallel, and pick the best using tests or a judge. Simple, parallel and very effective for coding."
 
@@ -1357,7 +1357,7 @@ terms:
     def: "Sending tokens, tool-call progress and status events to the user as they happen, which makes long agent runs feel responsive and steerable."
   - id: cost-per-task
     term: "Cost per task"
-    aka: ["cost per resolved task", "cost per accepted change", "unit economics"]
+    aka: ["cost per successful task", "cost per resolved task", "cost per accepted change", "unit economics"]
     cat: production
     ch: 17_production_and_runtime
     rel: [token-multiplier, prompt-caching, model-routing]

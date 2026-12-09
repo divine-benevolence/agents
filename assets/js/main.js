@@ -29,7 +29,15 @@ function setSidebar(open) {
 }
 menuBtn?.addEventListener('click', () => setSidebar(!sidebar.classList.contains('open')));
 overlay?.addEventListener('click', () => setSidebar(false));
-$('.nav-item.active')?.scrollIntoView({ block: 'center' });
+// Centre the current chapter in the sidebar. Scroll only the sidebar itself:
+// scrollIntoView() would also scroll the page away from its top (or its #hash).
+{
+  const active = $('.nav-item.active');
+  if (active && sidebar) {
+    const a = active.getBoundingClientRect(), s = sidebar.getBoundingClientRect();
+    sidebar.scrollTop += a.top - s.top - (sidebar.clientHeight - a.height) / 2;
+  }
+}
 
 // ---------------------------------------------------------------------
 // Reading progress bar
