@@ -124,7 +124,7 @@ chapters:
     title: "Build Your First Agent"
     part: build
     minutes: 20
-    summary: "A research assistant from a raw loop, then with an SDK and LangGraph."
+    summary: "Hands-on: a cited research assistant on the raw API, with an eval, offline tests and an SDK version."
     redirect_from: 10_build_your_first_agent
   - num: "15"
     slug: 15_build_a_multi_agent_orchestrator
@@ -138,7 +138,7 @@ chapters:
     title: "Agentic Design Patterns"
     part: build
     minutes: 16
-    summary: "Chaining, routing, parallelisation, evaluator-optimizer, long-running harnesses."
+    summary: "Workflow and agent patterns, guardrails and human in the loop, with runnable code."
     redirect_from: 11_agentic_design_patterns
     lab: "Architecture picker"
   - num: "17"
@@ -146,7 +146,7 @@ chapters:
     title: "Production & Runtime"
     part: production
     minutes: 16
-    summary: "Durable execution, permissions, observability, cost levers and reliability."
+    summary: "Retries, streaming, checkpoints, cost, tracing, long-running harnesses and sandboxes."
     redirect_from: 12_deployment_and_production
   - num: "18"
     slug: 18_evaluation
