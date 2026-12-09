@@ -1,0 +1,37 @@
+---
+layout: default
+title: "Interactive labs"
+description: "Hands-on simulators for the agent loop, context windows, multi-agent orchestration, swarms, prompt-injection defence and architecture choice."
+page_type: labs
+wide: true
+---
+<h1>Interactive labs</h1>
+<p class="hero-lede">Every lab from the guide on one page. Each one models a real engineering trade-off with simplified, illustrative numbers, so you can build intuition by changing one thing and watching what happens. Each lab links back to the chapter that explains it.</p>
+
+<h2 id="agent-loop">1 · Agent loop stepper</h2>
+<p>Step through a real coding-agent run. Watch the context window fill, see what gets cached, and see what compaction does. <a href="{{ '/04_the_agent_loop' | relative_url }}">Chapter 4 →</a></p>
+<agent-loop-stepper></agent-loop-stepper>
+
+<h2 id="context-window">2 · Context window playground</h2>
+<p>Build a context from parts, then apply context-engineering techniques and watch tokens, cost and quality risk change. <a href="{{ '/05_context_engineering' | relative_url }}">Chapter 5 →</a></p>
+<context-playground></context-playground>
+
+<h2 id="orchestration">3 · Orchestration playground</h2>
+<p>Run the same task through seven multi-agent topologies and compare time, tokens, cost and robustness. <a href="{{ '/09_multi_agent_systems' | relative_url }}">Chapter 9 →</a></p>
+<orchestration-playground></orchestration-playground>
+
+<h2 id="swarm">4 · Swarm simulator</h2>
+<p>Workers claim tasks from a shared board backed by a dependency graph. Add workers, remove locks and see where scaling stops. <a href="{{ '/11_agent_swarms' | relative_url }}">Chapter 11 →</a></p>
+<swarm-simulator></swarm-simulator>
+
+<h2 id="architecture">5 · Architecture picker</h2>
+<p>Answer a few questions about your task and get a recommended architecture, with the reasoning behind it. <a href="{{ '/16_agentic_design_patterns' | relative_url }}">Chapter 16 →</a></p>
+<architecture-picker></architecture-picker>
+
+<h2 id="evals">6 · pass@k vs pass^k</h2>
+<p>Why a demo that works "most of the time" fails in production. <a href="{{ '/18_evaluation' | relative_url }}">Chapter 18 →</a></p>
+<eval-lab></eval-lab>
+
+<h2 id="trifecta">7 · Lethal trifecta lab</h2>
+<p>Toggle an agent's capabilities and defences, then replay a prompt-injection attack. <a href="{{ '/19_safety_and_security' | relative_url }}">Chapter 19 →</a></p>
+<trifecta-lab></trifecta-lab>
