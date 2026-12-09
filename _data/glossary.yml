@@ -348,7 +348,7 @@ terms:
     cat: context
     ch: 05_context_engineering
     rel: [kv-cache, system-prompt, cost-per-task]
-    def: "Reusing the model's computation for an unchanged prompt prefix. Cached tokens are much cheaper and faster, so keep the prefix stable (system prompt, then tools, then history) and the context append-only."
+    def: "Reusing the model's computation for an unchanged prompt prefix. Cached tokens are much cheaper and faster, so keep the prefix stable (tools, then system prompt, then history) and the context append-only."
   - id: kv-cache
     term: "KV cache"
     aka: ["KV-cache", "KV-cache hit rate", "key-value cache"]
