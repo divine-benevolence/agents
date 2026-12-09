@@ -1,0 +1,23 @@
+---
+layout: default
+title: "Glossary & concept map"
+description: "Every AI agent term in one place: searchable definitions, a concept map of how ideas connect, and flashcards."
+page_type: glossary
+wide: true
+---
+<h1>Glossary &amp; concept map</h1>
+<p class="hero-lede">{{ site.data.glossary.terms.size }} terms across {{ site.data.glossary.categories.size }} areas of agent engineering. Search, filter by area, explore how concepts connect on the map, or drill them with flashcards. The same definitions appear as hover cards throughout the chapters.</p>
+
+<glossary-explorer>
+  {%- comment -%} Static fallback, replaced by the interactive explorer when JS loads. {%- endcomment -%}
+  {%- for cat in site.data.glossary.categories %}
+  {%- assign terms = site.data.glossary.terms | where: "cat", cat.id | sort: "term" %}
+  <h2 id="cat-{{ cat.id }}">{{ cat.title }}</h2>
+  <dl>
+    {%- for t in terms %}
+    <dt id="{{ t.id }}"><strong>{{ t.term }}</strong>{% if t.aka %} <small>({{ t.aka | join: ", " }})</small>{% endif %}</dt>
+    <dd>{{ t.def }}{% if t.ch %} <a href="{{ '/' | append: t.ch | relative_url }}">Chapter →</a>{% endif %}</dd>
+    {%- endfor %}
+  </dl>
+  {%- endfor %}
+</glossary-explorer>

@@ -1,7 +1,14 @@
 source "https://rubygems.org"
 
-gem "github-pages", group: :jekyll_plugins
+gem "github-pages", "~> 232", group: :jekyll_plugins
 gem "jekyll-relative-links"
+
+# Needed for local builds on Ruby 3+ (GitHub Pages provides these itself)
+gem "webrick", "~> 1.8"
+gem "rexml"
+gem "base64"
+gem "bigdecimal"
+gem "csv"
 
 # Windows and JRuby compatibility
 platforms :mingw, :x64_mingw, :mswin, :jruby do

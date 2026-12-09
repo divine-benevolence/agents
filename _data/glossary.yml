@@ -1,0 +1,1880 @@
+# The living glossary. Powers: hover cards in chapters, ⌘K search,
+# the glossary page, the concept map (via `rel`) and flashcards.
+#
+# Fields
+#   id    unique, used in URLs (#id) and `rel`
+#   term  display name
+#   aka   other names that should link to this term
+#   cat   category id (see `categories`)
+#   def   one- to three-sentence definition
+#   ch    chapter slug (optionally #anchor) where the term is taught
+#   rel   related term ids (edges in the concept map)
+#   auto  false = never auto-link in chapters (too generic)
+
+categories:
+  - { id: foundations,   title: "Foundations",          color: accent }
+  - { id: model,         title: "Model layer",          color: blue }
+  - { id: context,       title: "Context engineering",  color: cyan }
+  - { id: tools,         title: "Tools & actions",      color: green }
+  - { id: memory,        title: "Memory",               color: yellow }
+  - { id: planning,      title: "Planning & reasoning", color: orange }
+  - { id: multi,         title: "Multi-agent systems",  color: purple }
+  - { id: swarm,         title: "Swarms",               color: pink }
+  - { id: orchestration, title: "Orchestration",        color: red }
+  - { id: interop,       title: "Interop & standards",  color: blue }
+  - { id: patterns,      title: "Design patterns",      color: green }
+  - { id: production,    title: "Production & runtime", color: orange }
+  - { id: eval,          title: "Evaluation",           color: yellow }
+  - { id: security,      title: "Safety & security",    color: red }
+  - { id: training,      title: "Training",             color: pink }
+  - { id: ecosystem,     title: "Ecosystem",            color: accent }
+
+terms:
+  # ------------------------------------------------------------------ foundations
+  - id: agent
+    term: "Agent"
+    aka: ["AI agent", "LLM agent", "AI agents"]
+    cat: foundations
+    auto: false
+    ch: 01_what_are_agents
+    rel: [agent-loop, harness, agentic-workflow, tool]
+    def: "A system in which an LLM decides, step by step, which actions to take toward a goal, observes the results, and keeps going until it judges the goal met. The model owns the control flow."
+  - id: agentic-workflow
+    term: "Agentic workflow"
+    aka: ["agentic workflows"]
+    cat: foundations
+    ch: 01_what_are_agents
+    rel: [agent, prompt-chaining, router, autonomy-spectrum]
+    def: "LLM calls stitched together along code paths you define in advance. Your code owns the control flow and the model fills in the steps. Cheaper, faster and more predictable than an agent; reach for it first."
+  - id: autonomy-spectrum
+    term: "Autonomy spectrum"
+    aka: ["spectrum of agency", "levels of autonomy"]
+    cat: foundations
+    ch: 01_what_are_agents
+    rel: [agentic-workflow, agent, background-agent]
+    def: "The range from a single LLM call, to tool-augmented chat, to fixed workflows, to agents, to long-running background agents. Each step up trades predictability and cost for flexibility."
+  - id: agent-loop
+    term: "Agent loop"
+    aka: ["agentic loop", "observe-think-act", "observe → think → act"]
+    cat: foundations
+    ch: 04_the_agent_loop
+    rel: [react, stop-condition, trajectory, harness]
+    def: "The cycle at the heart of every agent: call the model with the current context, execute any tool calls it requests, append the results, and repeat until the model stops asking for tools or a stop condition fires."
+  - id: harness
+    term: "Harness"
+    aka: ["agent harness", "scaffold", "scaffolding"]
+    cat: foundations
+    ch: 03_anatomy_of_an_agent
+    rel: [agent-loop, context-engineering, permission-mode, hooks]
+    def: "All the code around the model that turns it into an agent: the loop, tool execution, context management, permissions, memory and recovery. Same model, different harness, very different agent."
+  - id: trajectory
+    term: "Trajectory"
+    aka: ["agent trace", "transcript", "trajectories"]
+    cat: foundations
+    ch: 04_the_agent_loop
+    rel: [agent-loop, trajectory-eval, rollout, distributed-tracing]
+    def: "The complete record of one agent run: every model output, tool call, tool result and decision, in order. What you debug, evaluate and (in training) reward."
+  - id: step
+    term: "Step (turn)"
+    aka: ["turn", "agent step"]
+    cat: foundations
+    auto: false
+    ch: 04_the_agent_loop
+    rel: [agent-loop, stop-condition]
+    def: "One iteration of the agent loop: a model call plus the tool calls it requests. Budgets such as max_turns count these."
+  - id: stop-condition
+    term: "Stop condition"
+    aka: ["termination condition", "max turns", "max_turns", "stop conditions"]
+    cat: foundations
+    ch: 04_the_agent_loop
+    rel: [agent-loop, stall-detection, token-budget]
+    def: "The rule that ends an agent run: the model answers without a tool call, a turn or token budget is exhausted, a stop tool is called, or a human interrupts. Every loop needs a hard backstop."
+  - id: environment
+    term: "Environment"
+    cat: foundations
+    auto: false
+    ch: 03_anatomy_of_an_agent
+    rel: [action-space, rl-environment, sandbox]
+    def: "Everything the agent acts on and observes: a file system, a browser, APIs, a database, a user. In RL terms, the thing that returns observations and rewards."
+  - id: action-space
+    term: "Action space"
+    cat: foundations
+    ch: 03_anatomy_of_an_agent
+    rel: [tool, codeact, computer-use]
+    def: "The set of actions an agent can take. For LLM agents it is defined by the tools you expose, or by code execution, which makes it nearly unbounded."
+  - id: grounding
+    term: "Grounding"
+    aka: ["grounded"]
+    cat: foundations
+    ch: 01_what_are_agents
+    rel: [rag, hallucination, tool]
+    def: "Tying an agent's outputs to real evidence such as search results, files or database rows, rather than the model's memory. The main antidote to hallucination."
+  - id: long-horizon
+    term: "Long-horizon task"
+    aka: ["long-horizon tasks", "long-horizon"]
+    cat: foundations
+    ch: 20_training_agentic_models
+    rel: [time-horizon, compaction, long-running-harness]
+    def: "A task that needs many steps, often hours of work across several context windows. Long-horizon reliability is the frontier of agent engineering."
+  - id: time-horizon
+    term: "Time horizon (METR)"
+    aka: ["METR time horizon", "50% time horizon"]
+    cat: eval
+    ch: 18_evaluation
+    rel: [long-horizon, benchmark]
+    def: "METR's measure of agent capability: the length of task, measured by how long it takes a human expert, that an agent completes with 50% reliability. It doubled roughly every seven months from 2019 to 2025, and faster since."
+  - id: background-agent
+    term: "Background agent"
+    aka: ["background agents", "async agent", "async agents", "cloud agent", "cloud agents"]
+    cat: foundations
+    ch: 17_production_and_runtime
+    rel: [ambient-agent, managed-agents, autonomy-spectrum]
+    def: "An agent that runs without a live chat session, typically in a cloud sandbox, and reports back when done, for example by opening a pull request."
+  - id: ambient-agent
+    term: "Ambient agent"
+    aka: ["ambient agents", "event-driven agent"]
+    cat: patterns
+    ch: 17_production_and_runtime
+    rel: [background-agent, human-in-the-loop]
+    def: "An agent triggered by events such as a new email, a failing CI run or a cron schedule rather than by a chat message. It works quietly and asks a human only when needed."
+  - id: human-in-the-loop
+    term: "Human-in-the-loop (HITL)"
+    aka: ["HITL", "human in the loop", "human-on-the-loop"]
+    cat: patterns
+    ch: 16_agentic_design_patterns
+    rel: [approval-gate, steering, guardrails]
+    def: "Designing pauses where a person approves, edits or redirects an agent's action. 'On the loop' means the human monitors and can intervene instead of approving each step."
+
+  # ------------------------------------------------------------------ model
+  - id: llm
+    term: "LLM"
+    aka: ["large language model"]
+    cat: model
+    auto: false
+    ch: 03_anatomy_of_an_agent
+    rel: [reasoning-model, function-calling]
+    def: "The agent's 'brain': a large language model that reads the context and produces text, reasoning and tool calls."
+  - id: reasoning-model
+    term: "Reasoning model"
+    aka: ["reasoning models", "thinking model", "thinking models"]
+    cat: model
+    ch: 08_planning_and_reasoning
+    rel: [extended-thinking, test-time-compute, agentic-rl]
+    def: "A model trained, largely with reinforcement learning, to think at length before answering. It trades latency and tokens for accuracy on hard multi-step problems. Modern agent models are reasoning models."
+  - id: extended-thinking
+    term: "Extended thinking"
+    aka: ["thinking tokens", "thinking blocks"]
+    cat: model
+    ch: 08_planning_and_reasoning
+    rel: [interleaved-thinking, effort, reasoning-model]
+    def: "A mode where the model emits private reasoning tokens before its visible answer. More thinking budget usually means better answers on hard tasks, at higher cost."
+  - id: interleaved-thinking
+    term: "Interleaved thinking"
+    cat: model
+    ch: 04_the_agent_loop
+    rel: [extended-thinking, agent-loop, react]
+    def: "Thinking between tool calls, not just before the first one: the model reflects on each tool result before choosing the next action. It is ReAct built into the model."
+  - id: test-time-compute
+    term: "Test-time compute"
+    aka: ["inference-time compute", "test-time scaling"]
+    cat: model
+    ch: 08_planning_and_reasoning
+    rel: [reasoning-model, best-of-n, self-consistency]
+    def: "Spending more computation at inference, through longer thinking, more samples or search, to get better answers. It is a second scaling axis alongside model size."
+  - id: effort
+    term: "Effort / thinking budget"
+    aka: ["thinking budget", "reasoning effort", "effort parameter"]
+    cat: model
+    ch: 08_planning_and_reasoning
+    rel: [extended-thinking, effort-scaling, token-budget]
+    def: "An API knob that tells a reasoning model how hard to think. Low effort is fast and cheap for easy steps; high effort is for planning and hard debugging."
+  - id: function-calling
+    term: "Function calling"
+    aka: ["tool calling", "tool use", "tool calls", "tool call"]
+    cat: model
+    ch: 06_tools_mcp_and_skills
+    rel: [tool-schema, parallel-tool-calls, structured-outputs]
+    def: "The model's ability to emit a structured request (tool name plus JSON arguments) instead of prose. Your harness executes the call and returns the result as the next message."
+  - id: tool-choice
+    term: "Tool choice"
+    aka: ["tool_choice"]
+    cat: model
+    ch: 06_tools_mcp_and_skills
+    rel: [function-calling]
+    def: "An API parameter that controls whether the model may call tools (auto), must call one (any or required), must call a specific tool, or may not call any (none)."
+  - id: parallel-tool-calls
+    term: "Parallel tool calls"
+    aka: ["parallel tool calling"]
+    cat: model
+    ch: 06_tools_mcp_and_skills
+    rel: [function-calling, fan-out]
+    def: "The model requests several independent tool calls in one turn, such as reading five files at once. The harness runs them concurrently and returns all the results together."
+  - id: structured-outputs
+    term: "Structured outputs"
+    aka: ["structured output", "JSON mode", "constrained decoding"]
+    cat: model
+    ch: 06_tools_mcp_and_skills
+    rel: [function-calling, tool-schema]
+    def: "Forcing the model's output to match a JSON schema, often enforced by constrained decoding at the token level. It makes outputs safe for code to parse."
+  - id: system-prompt
+    term: "System prompt"
+    aka: ["system prompts", "system message"]
+    cat: context
+    ch: 03_anatomy_of_an_agent
+    rel: [context-engineering, prompt-altitude, instruction-files]
+    def: "The standing instructions that define an agent's role, rules, tools and output style. It is the most stable part of the context, which also makes it ideal for prompt caching."
+  - id: model-routing
+    term: "Model routing"
+    aka: ["model cascade", "model cascades", "LLM router", "model router"]
+    cat: production
+    ch: 17_production_and_runtime
+    rel: [router, cost-per-task, effort]
+    def: "Sending each request or subtask to the cheapest model that can handle it, and escalating to a stronger model when needed. Often the biggest single cost lever."
+  - id: hallucination
+    term: "Hallucination"
+    aka: ["hallucinations", "hallucinate"]
+    cat: model
+    ch: 01_what_are_agents
+    rel: [grounding, verifier]
+    def: "Confident output that is not supported by evidence. In agents it also appears as invented tool results, file paths or API parameters."
+
+  # ------------------------------------------------------------------ context
+  - id: context-engineering
+    term: "Context engineering"
+    cat: context
+    ch: 05_context_engineering
+    rel: [context-window, context-rot, compaction, jit-retrieval, prompt-caching, context-isolation]
+    def: "The discipline of deciding exactly which tokens the model sees at each step: instructions, tools, history, retrieved data and memory. It succeeded 'prompt engineering' because agents build their context over hundreds of turns."
+  - id: context-window
+    term: "Context window"
+    aka: ["context windows", "context length"]
+    cat: context
+    ch: 05_context_engineering
+    rel: [token-budget, context-rot, compaction]
+    def: "The maximum number of tokens a model can attend to in one call. It is a hard limit, but quality usually degrades well before you reach it."
+  - id: token-budget
+    term: "Token budget"
+    aka: ["token budgets"]
+    cat: context
+    ch: 04_the_agent_loop
+    rel: [context-window, effort-scaling, cost-per-task]
+    def: "A cap on the tokens a step, an agent or a whole task may consume. Budgets bound cost and force the harness to compact, summarise or delegate."
+  - id: context-rot
+    term: "Context rot"
+    cat: context
+    ch: 05_context_engineering
+    rel: [lost-in-the-middle, compaction, context-isolation]
+    def: "The steady drop in a model's recall and reasoning as its context grows longer and noisier, even well under the window limit. This is why more context is not always better."
+  - id: lost-in-the-middle
+    term: "Lost in the middle"
+    cat: context
+    ch: 05_context_engineering
+    rel: [context-rot, recitation]
+    def: "Models attend best to the beginning and end of their context and worst to the middle, so key facts buried mid-context are often missed."
+  - id: context-poisoning
+    term: "Context poisoning"
+    cat: context
+    ch: 05_context_engineering
+    rel: [context-clash, memory-poisoning, hallucination]
+    def: "A hallucination or error gets into the context and is then treated as fact on every later step, compounding the mistake."
+  - id: context-distraction
+    term: "Context distraction"
+    cat: context
+    ch: 05_context_engineering
+    rel: [context-rot, compaction]
+    def: "When the accumulated history is so long that the model starts repeating past actions instead of reasoning freshly about the task."
+  - id: context-confusion
+    term: "Context confusion"
+    cat: context
+    ch: 05_context_engineering
+    rel: [tool-search, context-rot]
+    def: "Irrelevant content, such as dozens of unneeded tool definitions, steers the model toward wrong choices."
+  - id: context-clash
+    term: "Context clash"
+    cat: context
+    ch: 05_context_engineering
+    rel: [context-poisoning]
+    def: "Information in the context contradicts itself, for example an early wrong assumption and a later correction, and the model gets tangled between the two."
+  - id: jit-retrieval
+    term: "Just-in-time retrieval"
+    aka: ["just-in-time context", "JIT retrieval", "just in time"]
+    cat: context
+    ch: 05_context_engineering
+    rel: [agentic-search, progressive-disclosure, rag]
+    def: "Keeping lightweight references (file paths, URLs, IDs) in context and loading the real content with tools only when needed, instead of pre-loading everything up front."
+  - id: agentic-search
+    term: "Agentic search"
+    cat: context
+    ch: 05_context_engineering
+    rel: [jit-retrieval, agentic-rag, rag]
+    def: "The agent explores data itself with tools such as grep, glob, ls and queries, iterating like a person would, rather than relying on one-shot embedding retrieval. It is the default in modern coding agents."
+  - id: progressive-disclosure
+    term: "Progressive disclosure"
+    cat: context
+    ch: 05_context_engineering
+    rel: [agent-skills, tool-search, jit-retrieval]
+    def: "Showing the model only a short summary at first (a skill's name and description, a tool's one-liner) and loading the full detail when it becomes relevant."
+  - id: compaction
+    term: "Compaction"
+    aka: ["context compaction", "auto-compaction", "auto-compact"]
+    cat: context
+    ch: 05_context_engineering
+    rel: [context-window, tool-result-clearing, note-taking, memory-tool]
+    def: "Summarising the conversation as the context nears its limit, then continuing from the summary. It is lossy: rules and details can erode over repeated compactions, so persist critical state elsewhere."
+  - id: tool-result-clearing
+    term: "Tool-result clearing"
+    aka: ["context editing", "tool result clearing"]
+    cat: context
+    ch: 05_context_engineering
+    rel: [compaction, context-offloading]
+    def: "Removing old, bulky tool outputs from the context once they have been used, leaving a stub. It is the lightest-touch form of context management."
+  - id: note-taking
+    term: "Structured note-taking"
+    aka: ["agentic note-taking", "NOTES.md", "scratchpad file"]
+    cat: context
+    ch: 05_context_engineering
+    rel: [memory-tool, compaction, recitation, long-running-harness]
+    def: "The agent writes progress, decisions and open questions to a file outside the context window, then reads it back later. Memory that survives compaction and restarts."
+  - id: recitation
+    term: "Recitation"
+    aka: ["todo recitation"]
+    cat: context
+    ch: 05_context_engineering
+    rel: [todo-list, lost-in-the-middle]
+    def: "Rewriting the plan or todo list at the end of the context on each step, so the goal stays in the model's recent attention instead of getting lost in the middle."
+  - id: prompt-caching
+    term: "Prompt caching"
+    aka: ["prompt cache", "cache hit", "cache hits", "cached tokens"]
+    cat: context
+    ch: 05_context_engineering
+    rel: [kv-cache, system-prompt, cost-per-task]
+    def: "Reusing the model's computation for an unchanged prompt prefix. Cached tokens are much cheaper and faster, so keep the prefix stable (tools, then system prompt, then history) and the context append-only."
+  - id: kv-cache
+    term: "KV cache"
+    aka: ["KV-cache", "KV-cache hit rate", "key-value cache"]
+    cat: context
+    ch: 05_context_engineering
+    rel: [prompt-caching]
+    def: "The attention keys and values computed for earlier tokens. Prompt caching persists them across calls, which is why changing an early token invalidates everything after it."
+  - id: instruction-files
+    term: "Instruction file"
+    aka: ["CLAUDE.md", "instruction files", "memory file"]
+    cat: context
+    ch: 05_context_engineering
+    rel: [agents-md, system-prompt, procedural-memory]
+    def: "A repository- or user-level markdown file the harness loads into every session, holding conventions, commands and gotchas. AGENTS.md is the cross-tool standard."
+  - id: context-isolation
+    term: "Context isolation"
+    aka: ["isolated context", "fresh context"]
+    cat: context
+    ch: 09_multi_agent_systems
+    rel: [subagent, context-rot, telephone-game]
+    def: "Running a subtask in a separate context window so its noise (search results, logs, dead ends) never pollutes the main agent's context. Only a condensed result comes back. The main reason subagents exist."
+  - id: tool-masking
+    term: "Tool masking"
+    aka: ["mask, don't remove", "logit masking"]
+    cat: context
+    ch: 05_context_engineering
+    rel: [prompt-caching, tool-search]
+    def: "Restricting which tools the model may choose (by constraining decoding) instead of deleting tool definitions mid-run, which would break the prompt cache and confuse the model."
+  - id: prompt-altitude
+    term: "Right altitude"
+    aka: ["prompt altitude"]
+    cat: context
+    ch: 05_context_engineering
+    rel: [system-prompt]
+    def: "Writing system prompts at the right level of abstraction: specific enough to guide behaviour, general enough to avoid brittle if-then rules. Too low is hard-coded logic; too high is vague."
+  - id: few-shot
+    term: "Few-shot examples"
+    aka: ["few-shot", "few-shot prompting", "tool use examples"]
+    cat: context
+    ch: 05_context_engineering
+    rel: [system-prompt]
+    def: "Worked examples in the prompt that show the expected behaviour. Powerful, but agents over-imitate them, so vary examples and keep them canonical."
+  - id: context-offloading
+    term: "Context offloading"
+    aka: ["file system as context", "offloading"]
+    cat: context
+    ch: 05_context_engineering
+    rel: [note-taking, jit-retrieval, tool-result-clearing]
+    def: "Writing large data (tool outputs, documents, intermediate results) to files and keeping only paths in context, so it can be re-read on demand."
+
+  # ------------------------------------------------------------------ tools
+  - id: tool
+    term: "Tool"
+    aka: ["tools"]
+    cat: tools
+    auto: false
+    ch: 06_tools_mcp_and_skills
+    rel: [function-calling, tool-schema, mcp]
+    def: "A function the agent can invoke, such as search, read a file, run code or call an API. It is described to the model by a name, a description and a JSON schema for its inputs."
+  - id: tool-schema
+    term: "Tool schema"
+    aka: ["tool definition", "tool definitions", "input_schema"]
+    cat: tools
+    ch: 06_tools_mcp_and_skills
+    rel: [tool, aci, structured-outputs]
+    def: "The name, description and JSON Schema parameters that describe a tool to the model. The description is a prompt: it is how the model learns when and how to use the tool."
+  - id: aci
+    term: "Agent–computer interface (ACI)"
+    aka: ["ACI", "agent-computer interface"]
+    cat: tools
+    ch: 06_tools_mcp_and_skills
+    rel: [tool-schema, swe-agent]
+    def: "Tools designed for models rather than humans: few and powerful, with clear names, compact token-efficient outputs, and error messages that tell the agent how to recover. Coined by SWE-agent."
+  - id: tool-search
+    term: "Tool search"
+    aka: ["deferred tool loading", "tool search tool", "deferred tools"]
+    cat: tools
+    ch: 06_tools_mcp_and_skills
+    rel: [progressive-disclosure, context-confusion, mcp]
+    def: "Instead of loading hundreds of tool definitions up front, the agent searches a tool catalogue and loads only the definitions it needs. It saves context and reduces confusion."
+  - id: codeact
+    term: "Code as action (CodeAct)"
+    aka: ["CodeAct", "code as action", "code agents", "code agent"]
+    cat: tools
+    ch: 06_tools_mcp_and_skills
+    rel: [programmatic-tool-calling, sandbox, action-space]
+    def: "The agent acts by writing and executing code instead of emitting one JSON tool call at a time. Loops, conditionals and data processing happen in code, so far fewer model calls are needed."
+  - id: programmatic-tool-calling
+    term: "Programmatic tool calling"
+    aka: ["code mode", "code execution with MCP"]
+    cat: tools
+    ch: 06_tools_mcp_and_skills
+    rel: [codeact, mcp, context-offloading]
+    def: "Exposing tools, including MCP servers, as code APIs that the model calls from a script. Intermediate results stay in the sandbox and only the final output enters the context."
+  - id: computer-use
+    term: "Computer use"
+    aka: ["computer-use agent", "computer-use agents", "CUA"]
+    cat: tools
+    ch: 06_tools_mcp_and_skills
+    rel: [browser-agent, set-of-marks, osworld]
+    def: "An agent that operates a graphical desktop by looking at screenshots and sending mouse and keyboard actions. It is universal but slow and error-prone compared with APIs."
+  - id: browser-agent
+    term: "Browser agent"
+    aka: ["browser agents", "browser use", "web agent", "web agents"]
+    cat: tools
+    ch: 06_tools_mcp_and_skills
+    rel: [computer-use, webarena, indirect-prompt-injection]
+    def: "An agent that navigates websites by reading the DOM or accessibility tree and clicking, typing and scrolling. Every page it reads is untrusted input."
+  - id: set-of-marks
+    term: "Set-of-marks"
+    aka: ["set-of-marks prompting", "accessibility tree"]
+    cat: tools
+    ch: 06_tools_mcp_and_skills
+    rel: [computer-use, browser-agent]
+    def: "Overlaying numbered labels on interactive elements in a screenshot (or using the accessibility tree) so the model can say 'click 14' instead of guessing pixel coordinates."
+  - id: mcp
+    term: "Model Context Protocol (MCP)"
+    aka: ["MCP"]
+    cat: interop
+    ch: 06_tools_mcp_and_skills
+    rel: [mcp-server, mcp-client, a2a, tool-poisoning, mcp-stateless]
+    def: "An open protocol for connecting agents to tools and data. Servers expose tools, resources and prompts, and any MCP-capable client can use them. 'USB-C for AI tools', now hosted by the Agentic AI Foundation."
+  - id: mcp-server
+    term: "MCP server"
+    aka: ["MCP servers"]
+    cat: interop
+    ch: 06_tools_mcp_and_skills
+    rel: [mcp, mcp-client, rug-pull]
+    def: "A program that exposes capabilities over MCP, such as a GitHub server or a database server. It runs locally over stdio or remotely over HTTP."
+  - id: mcp-client
+    term: "MCP client"
+    aka: ["MCP clients", "MCP host"]
+    cat: interop
+    ch: 06_tools_mcp_and_skills
+    rel: [mcp, mcp-server]
+    def: "The agent-side component (inside an app such as Claude Code or an IDE) that connects to MCP servers, lists their capabilities and invokes them."
+  - id: elicitation
+    term: "Elicitation"
+    cat: interop
+    ch: 06_tools_mcp_and_skills
+    rel: [mcp, human-in-the-loop]
+    def: "An MCP feature that lets a server ask the user for structured input mid-operation, such as a confirmation or a missing parameter. In the stateless 2026 revision it works through 'input required' results that the client retries with answers."
+  - id: mcp-stateless
+    term: "Stateless MCP (2026-07-28)"
+    aka: ["stateless MCP", "2026-07-28 spec"]
+    cat: interop
+    ch: 12_agent_interoperability
+    rel: [mcp, elicitation]
+    def: "The 2026-07-28 MCP revision made the protocol stateless. It removed the initialize handshake and sessions, so each request carries its own protocol version and capabilities, and long-running tasks moved into an extension. Any server instance can serve any request."
+  - id: agent-skills
+    term: "Agent Skills"
+    aka: ["Agent Skill", "SKILL.md", "skill folders"]
+    cat: tools
+    ch: 06_tools_mcp_and_skills
+    rel: [progressive-disclosure, procedural-memory, instruction-files]
+    def: "Folders of instructions, scripts and resources (a SKILL.md plus files) that an agent discovers by name and description and loads only when relevant. Packaged procedural knowledge; an open standard since late 2025."
+  - id: hooks
+    term: "Hooks"
+    aka: ["lifecycle hooks", "agent hooks", "PreToolUse"]
+    cat: tools
+    ch: 06_tools_mcp_and_skills
+    rel: [harness, guardrails, permission-mode]
+    def: "Deterministic code the harness runs at lifecycle events such as before a tool call, after a tool call, or when the agent stops. Use them for rules that must always hold: formatting, blocking commands, notifications."
+  - id: sandbox
+    term: "Sandbox"
+    aka: ["sandboxing", "sandboxed", "sandboxes"]
+    cat: security
+    ch: 19_safety_and_security
+    rel: [egress-allowlist, codeact, least-privilege]
+    def: "An isolated execution environment (container, microVM or restricted OS process) where agent actions cannot harm the host. Its network and file access is limited to what the task needs."
+  - id: tool-registry
+    term: "Tool registry"
+    cat: tools
+    ch: 06_tools_mcp_and_skills
+    rel: [tool, tool-search]
+    def: "The harness's mapping from tool names to implementations and schemas. It is where you add validation, timeouts, permissions and logging for every call."
+
+  # ------------------------------------------------------------------ memory
+  - id: working-memory
+    term: "Working memory"
+    cat: memory
+    ch: 07_memory_systems
+    rel: [context-window, short-term-memory]
+    def: "What is in the context window right now. Fast, exact, small, and gone when the call ends."
+  - id: short-term-memory
+    term: "Short-term memory"
+    cat: memory
+    ch: 07_memory_systems
+    rel: [working-memory, checkpointing]
+    def: "The conversation and state of the current session, kept by the harness (often via a checkpointer) and fed back into each call."
+  - id: long-term-memory
+    term: "Long-term memory"
+    cat: memory
+    ch: 07_memory_systems
+    rel: [episodic-memory, semantic-memory, procedural-memory, memory-tool]
+    def: "Knowledge that persists across sessions: user preferences, past outcomes, learned procedures. It is stored outside the model and retrieved when relevant."
+  - id: episodic-memory
+    term: "Episodic memory"
+    cat: memory
+    ch: 07_memory_systems
+    rel: [long-term-memory, reflexion]
+    def: "Records of specific past experiences, such as 'last time I deployed, the migration failed'. Agents use it to avoid repeating mistakes."
+  - id: semantic-memory
+    term: "Semantic memory"
+    cat: memory
+    ch: 07_memory_systems
+    rel: [long-term-memory, knowledge-graph-memory]
+    def: "General facts extracted from experience, such as 'the user prefers TypeScript' or 'the API rate limit is 100/min', stripped of when they were learned."
+  - id: procedural-memory
+    term: "Procedural memory"
+    cat: memory
+    ch: 07_memory_systems
+    rel: [agent-skills, instruction-files]
+    def: "Knowing how to do things: workflows, conventions, skills. For agents it lives in system prompts, instruction files and Agent Skills, and agents can update it themselves."
+  - id: vector-store
+    term: "Vector store"
+    aka: ["vector database", "vector DB", "vector stores"]
+    cat: memory
+    ch: 07_memory_systems
+    rel: [embedding, rag]
+    def: "A database that indexes embeddings for similarity search. It is the classic backing store for RAG and semantic memory."
+  - id: embedding
+    term: "Embedding"
+    aka: ["embeddings"]
+    cat: memory
+    ch: 07_memory_systems
+    rel: [vector-store, rag]
+    def: "A vector representation of text in which similar meanings sit close together. It enables search by meaning rather than keywords."
+  - id: rag
+    term: "Retrieval-augmented generation (RAG)"
+    aka: ["RAG"]
+    cat: memory
+    ch: 07_memory_systems
+    rel: [agentic-rag, vector-store, grounding, jit-retrieval]
+    def: "Retrieving relevant documents and inserting them into the prompt before generation. Classic RAG retrieves once up front; agents retrieve iteratively."
+  - id: agentic-rag
+    term: "Agentic RAG"
+    cat: memory
+    ch: 07_memory_systems
+    rel: [rag, agentic-search, jit-retrieval]
+    def: "The agent decides whether, when and what to retrieve: it reformulates queries, checks results and searches again. Retrieval becomes a tool rather than a fixed pipeline step."
+  - id: memory-tool
+    term: "Memory tool"
+    cat: memory
+    ch: 07_memory_systems
+    rel: [note-taking, long-term-memory, compaction]
+    def: "A tool that lets the agent create, read, update and delete memory files in a persistent store, so knowledge survives across context windows and sessions."
+  - id: virtual-context
+    term: "Virtual context (MemGPT)"
+    aka: ["MemGPT", "Letta", "virtual context management"]
+    cat: memory
+    ch: 07_memory_systems
+    rel: [memory-tool, context-window]
+    def: "An OS-inspired design in which the agent pages information between a small 'main context' and larger external storage using memory functions, as an operating system pages RAM to disk."
+  - id: knowledge-graph-memory
+    term: "Knowledge-graph memory"
+    aka: ["temporal knowledge graph", "graph memory", "GraphRAG"]
+    cat: memory
+    ch: 07_memory_systems
+    rel: [semantic-memory, rag]
+    def: "Storing memories as entities and relationships, often with timestamps for when a fact was true, so the agent can reason about connections and changes over time."
+  - id: memory-consolidation
+    term: "Memory consolidation"
+    aka: ["consolidation"]
+    cat: memory
+    ch: 07_memory_systems
+    rel: [sleep-time-compute, episodic-memory, semantic-memory]
+    def: "Periodically merging, deduplicating and summarising raw memories into higher-level knowledge, and forgetting what is stale or wrong."
+  - id: sleep-time-compute
+    term: "Sleep-time compute"
+    cat: memory
+    ch: 07_memory_systems
+    rel: [memory-consolidation, test-time-compute]
+    def: "Using idle time between user interactions to pre-process context, consolidate memory or anticipate questions, so later responses are faster and better."
+  - id: reranking
+    term: "Reranking"
+    aka: ["reranker", "rerankers"]
+    cat: memory
+    ch: 07_memory_systems
+    rel: [rag, vector-store]
+    def: "A second, more precise scoring pass over retrieved candidates that puts the most relevant chunks first, improving RAG quality cheaply."
+  - id: chunking
+    term: "Chunking"
+    cat: memory
+    ch: 07_memory_systems
+    rel: [rag, embedding]
+    def: "Splitting documents into retrievable pieces. Chunk size and boundaries strongly affect retrieval quality."
+
+  # ------------------------------------------------------------------ planning
+  - id: cot
+    term: "Chain-of-thought (CoT)"
+    aka: ["CoT", "chain of thought", "chain-of-thought"]
+    cat: planning
+    ch: 08_planning_and_reasoning
+    rel: [react, extended-thinking, self-consistency]
+    def: "Prompting or training the model to reason step by step before answering. It is the foundation of every later reasoning technique."
+  - id: react
+    term: "ReAct"
+    cat: planning
+    ch: 04_the_agent_loop
+    rel: [cot, agent-loop, interleaved-thinking]
+    def: "Reason + Act (2022): alternate a thought, an action (tool call) and an observation, in a loop. The pattern behind nearly every agent today."
+  - id: plan-and-execute
+    term: "Plan-and-execute"
+    aka: ["plan-and-solve", "planner-executor"]
+    cat: planning
+    ch: 08_planning_and_reasoning
+    rel: [task-decomposition, replanning, rewoo]
+    def: "First produce a full plan, then execute the steps, often with a cheaper model, replanning when something fails. Fewer expensive reasoning calls than pure ReAct."
+  - id: rewoo
+    term: "ReWOO"
+    cat: planning
+    ch: 08_planning_and_reasoning
+    rel: [plan-and-execute, llmcompiler]
+    def: "Reasoning WithOut Observation: plan all tool calls up front, using variables for future results, run them, then solve. It saves tokens by not re-prompting after every observation."
+  - id: llmcompiler
+    term: "LLMCompiler"
+    cat: planning
+    ch: 08_planning_and_reasoning
+    rel: [task-graph, parallel-tool-calls, rewoo]
+    def: "Plans tool calls as a dependency graph and executes independent calls in parallel, like a compiler scheduling instructions. Faster and cheaper than sequential ReAct."
+  - id: tot
+    term: "Tree of Thoughts (ToT)"
+    aka: ["ToT", "tree of thoughts", "tree-of-thoughts"]
+    cat: planning
+    ch: 08_planning_and_reasoning
+    rel: [lats, self-consistency]
+    def: "Explore several reasoning branches, evaluate them, and backtrack from dead ends: deliberate search over thoughts instead of a single chain."
+  - id: lats
+    term: "LATS"
+    aka: ["Language Agent Tree Search"]
+    cat: planning
+    ch: 08_planning_and_reasoning
+    rel: [tot, reflexion]
+    def: "Language Agent Tree Search: Monte Carlo tree search over agent actions, using LLM-generated value estimates and reflections to guide exploration."
+  - id: reflexion
+    term: "Reflexion"
+    cat: planning
+    ch: 08_planning_and_reasoning
+    rel: [self-refine, episodic-memory, verifier]
+    def: "After a failed attempt, the agent writes a verbal reflection on what went wrong, stores it in memory, and uses it on the next attempt. Learning through language rather than weights."
+  - id: self-consistency
+    term: "Self-consistency"
+    cat: planning
+    ch: 08_planning_and_reasoning
+    rel: [cot, best-of-n, consensus]
+    def: "Sample several independent reasoning chains and take the majority answer. Simple test-time compute that reliably improves accuracy."
+  - id: self-refine
+    term: "Self-refine"
+    aka: ["self-critique", "self-correction"]
+    cat: planning
+    ch: 08_planning_and_reasoning
+    rel: [evaluator-optimizer, reflexion, verifier]
+    def: "The model critiques its own output and revises it, iterating until satisfied. It works best when the critique is grounded in external feedback such as tests or tool results."
+  - id: task-decomposition
+    term: "Task decomposition"
+    aka: ["decomposition"]
+    cat: planning
+    ch: 10_orchestration_engineering
+    rel: [plan-and-execute, task-graph, orchestrator-worker]
+    def: "Breaking a goal into smaller, verifiable subtasks. It is the first move of every planner and every orchestrator."
+  - id: todo-list
+    term: "Todo-list planning"
+    aka: ["todo list", "todo lists", "TodoWrite"]
+    cat: planning
+    ch: 08_planning_and_reasoning
+    rel: [recitation, plan-mode, task-decomposition]
+    def: "The agent maintains an explicit checklist of steps with statuses and updates it as it works. A lightweight plan that keeps long tasks on track and visible to the user."
+  - id: plan-mode
+    term: "Plan mode"
+    cat: planning
+    ch: 08_planning_and_reasoning
+    rel: [todo-list, human-in-the-loop, spec-driven]
+    def: "A read-only phase in which the agent investigates and proposes a plan for human approval before it is allowed to change anything."
+  - id: replanning
+    term: "Replanning"
+    aka: ["re-planning"]
+    cat: planning
+    ch: 08_planning_and_reasoning
+    rel: [plan-and-execute]
+    def: "Revising the remaining plan when a step fails or new information arrives, instead of executing a stale plan to the end."
+  - id: spec-driven
+    term: "Spec-driven development"
+    aka: ["spec-driven"]
+    cat: planning
+    ch: 08_planning_and_reasoning
+    rel: [plan-mode, ralph-loop, task-decomposition]
+    def: "Have the agent write a specification, then a technical plan, then a task list, and only then code against it. The spec becomes the durable source of truth."
+  - id: verifier
+    term: "Verifier"
+    aka: ["critic", "critic model", "verifiers"]
+    cat: planning
+    ch: 08_planning_and_reasoning
+    rel: [evaluator-optimizer, self-refine, rlvr]
+    def: "A component that checks whether a result is correct: unit tests, a linter, a schema validator, or an LLM judge. Agents improve fastest when they can verify their own work."
+
+  # ------------------------------------------------------------------ multi-agent
+  - id: multi-agent-system
+    term: "Multi-agent system (MAS)"
+    aka: ["multi-agent systems", "multi-agent", "MAS"]
+    cat: multi
+    ch: 09_multi_agent_systems
+    rel: [subagent, orchestrator-worker, agent-swarm, token-multiplier]
+    def: "Several LLM agents, each with its own context, instructions and tools, cooperating on a task. Wins on parallel, breadth-first work; loses when the work needs tightly shared context."
+  - id: subagent
+    term: "Subagent"
+    aka: ["subagents", "sub-agent", "sub-agents"]
+    cat: multi
+    ch: 09_multi_agent_systems
+    rel: [context-isolation, agent-as-tool, orchestrator-worker, delegation-brief]
+    def: "An agent spawned by another agent for a focused task. It starts with a fresh context, works independently, and returns only a condensed result to its parent."
+  - id: agent-as-tool
+    term: "Agent-as-tool"
+    aka: ["agents as tools", "agent as tool"]
+    cat: multi
+    ch: 09_multi_agent_systems
+    rel: [subagent, handoff]
+    def: "Wrapping an agent behind a tool interface so another agent calls it like a function. The caller keeps control and receives the result."
+  - id: handoff
+    term: "Handoff"
+    aka: ["handoffs", "hand off", "hands off"]
+    cat: multi
+    ch: 09_multi_agent_systems
+    rel: [agent-as-tool, openai-swarm, router]
+    def: "Transferring control of the conversation to another agent, which takes over talking to the user. Unlike agent-as-tool, the original agent steps aside."
+  - id: routine
+    term: "Routine"
+    aka: ["routines"]
+    cat: multi
+    auto: false
+    ch: 11_agent_swarms
+    rel: [openai-swarm, handoff]
+    def: "OpenAI Swarm's term for an agent's natural-language instructions plus the tools needed to carry them out. Agents hand off between routines."
+  - id: delegation-brief
+    term: "Delegation brief"
+    aka: ["task brief", "delegation briefs"]
+    cat: multi
+    ch: 10_orchestration_engineering
+    rel: [subagent, orchestrator-worker, telephone-game]
+    def: "What a lead agent tells a subagent: the objective, the context it needs, the output format, the tools to use, and the boundaries. Vague briefs are the top cause of duplicated or wasted subagent work."
+  - id: supervisor
+    term: "Supervisor pattern"
+    aka: ["supervisor agent", "supervisor"]
+    cat: multi
+    ch: 09_multi_agent_systems
+    rel: [orchestrator-worker, hierarchical]
+    def: "A central agent routes work to specialised worker agents and decides who acts next, until it judges the task complete."
+  - id: orchestrator-worker
+    term: "Orchestrator-worker"
+    aka: ["orchestrator-workers", "orchestrator–worker", "orchestrator–workers", "lead agent", "orchestrator"]
+    cat: multi
+    ch: 09_multi_agent_systems
+    rel: [supervisor, fan-out, task-decomposition, aggregation]
+    def: "A lead agent decomposes the task dynamically, delegates subtasks to workers (often in parallel), and synthesises their results. Unlike a fixed workflow, the subtasks are not known in advance."
+  - id: hierarchical
+    term: "Hierarchical agents"
+    aka: ["hierarchical multi-agent", "hierarchical teams", "hierarchical"]
+    cat: multi
+    ch: 09_multi_agent_systems
+    rel: [supervisor, orchestrator-worker]
+    def: "Supervisors of supervisors: a tree of agents in which each manager coordinates a small team. It scales to large tasks at the cost of latency and lost detail at every level."
+  - id: pipeline
+    term: "Sequential pipeline"
+    aka: ["assembly line", "pipeline pattern"]
+    cat: multi
+    ch: 09_multi_agent_systems
+    rel: [prompt-chaining, metagpt]
+    def: "Agents arranged in a fixed order, each transforming the previous one's output (research, then draft, then edit). Predictable and easy to debug; no parallelism."
+  - id: fan-out
+    term: "Fan-out / fan-in"
+    aka: ["fan-out", "fan-in", "scatter-gather"]
+    cat: orchestration
+    ch: 10_orchestration_engineering
+    rel: [orchestrator-worker, aggregation, map-reduce, parallelization]
+    def: "Spawn many workers in parallel (fan-out) and then gather and merge their results (fan-in). The basic shape of parallel agent work."
+  - id: map-reduce
+    term: "Map-reduce"
+    aka: ["map reduce"]
+    cat: orchestration
+    ch: 10_orchestration_engineering
+    rel: [fan-out, aggregation]
+    def: "Apply the same agent to many items in parallel (map), then combine the outputs (reduce). Ideal for large document sets and batch analysis."
+  - id: group-chat
+    term: "Group chat"
+    aka: ["GroupChat", "round-robin chat", "selector group chat"]
+    cat: multi
+    ch: 09_multi_agent_systems
+    rel: [autogen, debate]
+    def: "Agents share a single conversation thread and take turns, chosen round-robin, by a selector model or by a manager. Popularised by AutoGen."
+  - id: debate
+    term: "Multi-agent debate"
+    aka: ["debate pattern", "agent debate"]
+    cat: multi
+    ch: 09_multi_agent_systems
+    rel: [mixture-of-agents, llm-jury, correlated-errors]
+    def: "Several agents argue for answers over a few rounds and a judge or vote decides. It can surface errors, but agents built on the same model often share the same blind spots."
+  - id: mixture-of-agents
+    term: "Mixture-of-agents (MoA)"
+    aka: ["MoA", "mixture of agents"]
+    cat: multi
+    ch: 09_multi_agent_systems
+    rel: [debate, aggregation]
+    def: "Layers of agents in which each layer sees all the previous layer's answers and improves on them, and a final aggregator produces the result."
+  - id: blackboard
+    term: "Blackboard architecture"
+    aka: ["blackboard", "blackboard pattern"]
+    cat: multi
+    ch: 09_multi_agent_systems
+    rel: [shared-state, stigmergy, shared-task-list]
+    def: "Agents coordinate by reading and writing a shared workspace rather than messaging each other. Any agent can contribute when it sees something it can act on."
+  - id: shared-state
+    term: "Shared state"
+    cat: multi
+    ch: 09_multi_agent_systems
+    rel: [blackboard, checkpointing]
+    def: "A data structure that all agents in a graph read and update, as in LangGraph's state object. Simple coordination, but it needs care with concurrent writes."
+  - id: mailbox
+    term: "Mailbox"
+    aka: ["agent mailbox", "direct messaging"]
+    cat: multi
+    ch: 11_agent_swarms
+    rel: [agent-teams, peer-team]
+    def: "A per-agent inbox through which peers send each other messages directly, without going through a lead."
+  - id: peer-team
+    term: "Peer team"
+    aka: ["peer-to-peer agents", "peer-to-peer"]
+    cat: multi
+    ch: 11_agent_swarms
+    rel: [agent-teams, shared-task-list, mailbox]
+    def: "Agents that coordinate as equals through a shared task list and direct messages, with a light-touch lead, instead of all routing through one orchestrator."
+  - id: token-multiplier
+    term: "Token multiplier"
+    cat: multi
+    ch: 09_multi_agent_systems
+    rel: [multi-agent-system, cost-per-task, effort-scaling]
+    def: "Multi-agent systems burn far more tokens than a single agent: Anthropic reported roughly 15× a chat for its research system. They only pay off on high-value tasks."
+  - id: telephone-game
+    term: "Telephone-game effect"
+    aka: ["telephone game"]
+    cat: multi
+    ch: 09_multi_agent_systems
+    rel: [context-isolation, delegation-brief, hierarchical]
+    def: "Detail and intent are lost each time work is summarised and passed between agents. It is the hidden cost of context isolation and deep hierarchies."
+  - id: contract-net
+    term: "Contract-net protocol"
+    aka: ["contract net", "task bidding", "market-based allocation"]
+    cat: multi
+    ch: 09_multi_agent_systems
+    rel: [work-claiming, agent-swarm]
+    def: "A classic multi-agent protocol: a manager announces a task, agents bid based on capability or cost, and the best bid wins the contract."
+
+  # ------------------------------------------------------------------ swarms
+  - id: agent-swarm
+    term: "Agent swarm"
+    aka: ["agent swarms", "swarm", "swarms"]
+    cat: swarm
+    ch: 11_agent_swarms
+    rel: [swarm-intelligence, stigmergy, shared-task-list, parallel-agent-rl, runaway-spawning]
+    def: "Many agents working in parallel with little central control, coordinating through a shared environment (task boards, files, messages) so the result emerges from the group. Ranges from OpenAI's handoff-based Swarm to hundreds of parallel subagents."
+  - id: swarm-intelligence
+    term: "Swarm intelligence"
+    cat: swarm
+    ch: 11_agent_swarms
+    rel: [stigmergy, emergence, self-organization]
+    def: "Collective behaviour in which simple agents following local rules produce intelligent group outcomes, as in ant colonies, bird flocks and bee swarms. The inspiration for agent swarms."
+  - id: stigmergy
+    term: "Stigmergy"
+    cat: swarm
+    ch: 11_agent_swarms
+    rel: [blackboard, shared-task-list, swarm-intelligence]
+    def: "Indirect coordination through traces left in a shared environment, like ant pheromone trails. In agent swarms: claiming a task on a board, committing a file, leaving a note."
+  - id: emergence
+    term: "Emergent behavior"
+    aka: ["emergence", "emergent behaviour"]
+    cat: swarm
+    ch: 11_agent_swarms
+    rel: [swarm-intelligence, self-organization]
+    def: "Group-level outcomes that no single agent planned. Useful when it is division of labour; dangerous when it is a feedback loop no one controls."
+  - id: self-organization
+    term: "Self-organization"
+    aka: ["self-organisation", "self-organizing"]
+    cat: swarm
+    ch: 11_agent_swarms
+    rel: [emergence, work-claiming]
+    def: "Agents dividing work among themselves, for example by claiming unblocked tasks, without a central scheduler assigning everything."
+  - id: openai-swarm
+    term: "OpenAI Swarm"
+    cat: swarm
+    ch: 11_agent_swarms
+    rel: [handoff, routine, openai-agents-sdk]
+    def: "OpenAI's 2024 educational framework built on just two primitives, routines and handoffs. Its ideas became the OpenAI Agents SDK."
+  - id: agent-teams
+    term: "Agent teams"
+    aka: ["agent team"]
+    cat: swarm
+    ch: 11_agent_swarms
+    rel: [shared-task-list, mailbox, subagent, peer-team]
+    def: "An experimental Claude Code mode in which a lead spawns teammates, each a full agent with its own context. They share a task list with dependencies, claim tasks from it, and message each other directly. Unlike subagents, teammates talk to each other, not just to the lead."
+  - id: shared-task-list
+    term: "Shared task list"
+    aka: ["task board", "shared task board", "shared task lists"]
+    cat: swarm
+    ch: 11_agent_swarms
+    rel: [work-claiming, task-graph, stigmergy, agent-teams]
+    def: "A queue of tasks with statuses and dependencies that every agent reads and writes. Agents claim unblocked tasks, mark them done, and thereby unblock others: coordination without a central dispatcher."
+  - id: parallel-agent-rl
+    term: "Parallel-agent RL (PARL)"
+    aka: ["PARL", "parallel-agent reinforcement learning"]
+    cat: training
+    ch: 20_training_agentic_models
+    rel: [agentic-rl, agent-swarm, orchestrator-worker]
+    def: "Training a model with RL to act as an orchestrator: when to spawn parallel subagents, how to split work and how to merge results. Moonshot used it for Kimi K2.5's Agent Swarm (up to 100 subagents)."
+  - id: worktree
+    term: "Git worktree isolation"
+    aka: ["git worktree", "git worktrees", "worktrees", "worktree"]
+    cat: swarm
+    ch: 11_agent_swarms
+    rel: [conflict-resolution, sandbox]
+    def: "Giving each parallel coding agent its own checkout (a git worktree) or sandbox so they can edit files simultaneously without clobbering each other, then merging the branches."
+  - id: runaway-spawning
+    term: "Runaway spawning"
+    aka: ["spawn explosion"]
+    cat: swarm
+    ch: 11_agent_swarms
+    rel: [concurrency-limit, effort-scaling, token-multiplier]
+    def: "Agents that spawn agents that spawn agents until budgets explode. Prevent it with depth limits, concurrency caps and per-task budgets."
+  - id: correlated-errors
+    term: "Correlated errors"
+    aka: ["groupthink"]
+    cat: swarm
+    ch: 11_agent_swarms
+    rel: [debate, consensus]
+    def: "Agents running the same model with similar prompts make the same mistakes, so voting and debate can confidently agree on a wrong answer. Diversity of models, prompts or evidence helps."
+  - id: consensus
+    term: "Consensus"
+    aka: ["majority vote", "majority voting"]
+    cat: swarm
+    ch: 11_agent_swarms
+    rel: [self-consistency, debate, correlated-errors]
+    def: "Combining several agents' answers by voting or agreement. It reduces random errors but not shared biases."
+
+  # ------------------------------------------------------------------ orchestration
+  - id: orchestration
+    term: "Orchestration"
+    aka: ["agent orchestration", "multi-agent orchestration", "task orchestration"]
+    cat: orchestration
+    ch: 10_orchestration_engineering
+    rel: [task-graph, scheduler, aggregation, deterministic-orchestration, agentic-orchestration]
+    def: "Everything that decides which agent does what, when, with which inputs, and what happens with the outputs and failures. Orchestration is where most multi-agent systems succeed or fail."
+  - id: task-graph
+    term: "Task graph (DAG)"
+    aka: ["DAG", "task DAG", "dependency graph"]
+    cat: orchestration
+    ch: 10_orchestration_engineering
+    rel: [dependency-resolution, critical-path, llmcompiler, shared-task-list]
+    def: "Subtasks as nodes and 'must finish before' relationships as edges, with no cycles. It determines what can run in parallel and the minimum possible completion time."
+  - id: dependency-resolution
+    term: "Dependency resolution"
+    cat: orchestration
+    ch: 10_orchestration_engineering
+    rel: [task-graph, scheduler]
+    def: "Working out which tasks are unblocked because all their prerequisites are done, and therefore ready to dispatch."
+  - id: critical-path
+    term: "Critical path"
+    cat: orchestration
+    ch: 10_orchestration_engineering
+    rel: [task-graph, straggler]
+    def: "The longest chain of dependent tasks in a graph. No amount of extra parallelism can finish the job faster than this; it is Amdahl's law for agent swarms."
+  - id: scheduler
+    term: "Scheduler"
+    aka: ["scheduling"]
+    cat: orchestration
+    ch: 15_build_a_multi_agent_orchestrator
+    rel: [task-graph, concurrency-limit, work-claiming]
+    def: "The component that decides which ready task runs next and on which agent, respecting dependencies, priorities, concurrency limits and budgets."
+  - id: work-claiming
+    term: "Work claiming"
+    aka: ["task claiming", "self-claim"]
+    cat: orchestration
+    ch: 10_orchestration_engineering
+    rel: [lease, shared-task-list, self-organization]
+    def: "Agents pull the next available task from a shared queue and mark it as theirs, instead of being pushed work by a central scheduler. It needs atomic claims to avoid duplicates."
+  - id: lease
+    term: "Lock / lease"
+    aka: ["leases", "file locking", "locks"]
+    cat: orchestration
+    ch: 10_orchestration_engineering
+    rel: [work-claiming, idempotency]
+    def: "A claim on a task that expires unless renewed. If an agent crashes, its lease lapses and another agent can pick the task up, with no work lost forever."
+  - id: idempotency
+    term: "Idempotency"
+    aka: ["idempotent"]
+    cat: orchestration
+    ch: 10_orchestration_engineering
+    rel: [retries, lease, durable-execution]
+    def: "Running an operation twice has the same effect as running it once. It is essential when tasks may be retried after crashes or timeouts."
+  - id: concurrency-limit
+    term: "Concurrency limit"
+    aka: ["concurrency limits", "max concurrency"]
+    cat: orchestration
+    ch: 10_orchestration_engineering
+    rel: [rate-limit, backpressure, runaway-spawning]
+    def: "A cap on how many agents or tool calls run at once. It protects rate limits, budgets and downstream systems."
+  - id: backpressure
+    term: "Backpressure"
+    cat: orchestration
+    ch: 10_orchestration_engineering
+    rel: [concurrency-limit, rate-limit]
+    def: "Slowing producers when consumers are overloaded: the orchestrator stops spawning when workers, APIs or reviewers cannot keep up."
+  - id: rate-limit
+    term: "Rate limit"
+    aka: ["rate limits", "rate limiting"]
+    cat: production
+    ch: 17_production_and_runtime
+    rel: [concurrency-limit, retries]
+    def: "Provider caps on requests or tokens per minute. Parallel agents hit them fast; handle them with concurrency caps, queues and backoff."
+  - id: effort-scaling
+    term: "Effort scaling"
+    aka: ["scale effort", "scaling effort"]
+    cat: orchestration
+    ch: 10_orchestration_engineering
+    rel: [token-budget, token-multiplier, effort]
+    def: "Matching the number of agents, tool calls and budget to the task's complexity: one agent and a few calls for a fact lookup, many parallel subagents for broad research. Written into the orchestrator's prompt."
+  - id: aggregation
+    term: "Result aggregation"
+    aka: ["result synthesis", "synthesis step", "synthesizer"]
+    cat: orchestration
+    ch: 10_orchestration_engineering
+    rel: [fan-out, conflict-resolution, consensus]
+    def: "Merging workers' outputs into one answer: deduplicating, resolving contradictions, citing sources and filling gaps. Often the hardest step to do well."
+  - id: conflict-resolution
+    term: "Conflict resolution"
+    aka: ["merge conflicts"]
+    cat: orchestration
+    ch: 10_orchestration_engineering
+    rel: [aggregation, worktree, consensus]
+    def: "What happens when parallel agents disagree or edit the same thing: merge rules, voting, a judge agent, or escalation to a human."
+  - id: progress-ledger
+    term: "Task & progress ledgers"
+    aka: ["progress ledger", "task ledger"]
+    cat: orchestration
+    ch: 10_orchestration_engineering
+    rel: [stall-detection, orchestrator-worker, replanning]
+    def: "From Microsoft's Magentic-One: the orchestrator keeps a task ledger (facts, guesses, plan) and a progress ledger (is the task done? are we looping? who acts next?), re-planning when progress stalls."
+  - id: stall-detection
+    term: "Stall detection"
+    aka: ["loop detection", "doom loop", "doom loops", "stuck detection"]
+    cat: orchestration
+    ch: 10_orchestration_engineering
+    rel: [stop-condition, progress-ledger]
+    def: "Noticing that an agent is repeating actions, oscillating or making no progress, then intervening by replanning, escalating or stopping."
+  - id: cascading-failure
+    term: "Cascading failure"
+    aka: ["cascading failures"]
+    cat: orchestration
+    ch: 19_safety_and_security
+    rel: [failure-isolation, context-poisoning, owasp-agentic]
+    def: "One agent's error propagates through downstream agents that trust its output, amplifying into a system-wide failure. It is an OWASP agentic top-10 risk."
+  - id: failure-isolation
+    term: "Failure isolation"
+    aka: ["blast radius"]
+    cat: orchestration
+    ch: 10_orchestration_engineering
+    rel: [cascading-failure, retries, sandbox]
+    def: "Containing a failing agent's effects: timeouts, retries, validation of its outputs, and partial results instead of an all-or-nothing run."
+  - id: saga
+    term: "Saga / compensation"
+    aka: ["compensating action", "compensating actions", "sagas"]
+    cat: orchestration
+    ch: 10_orchestration_engineering
+    rel: [durable-execution, idempotency]
+    def: "For multi-step side effects that cannot be atomic: each step has a compensating undo action, which runs in reverse order if a later step fails."
+  - id: deterministic-orchestration
+    term: "Deterministic orchestration"
+    aka: ["code-driven orchestration", "workflow orchestration"]
+    cat: orchestration
+    ch: 10_orchestration_engineering
+    rel: [agentic-orchestration, agentic-workflow, orchestration-as-code]
+    def: "Code, a graph or a YAML workflow defines who runs when; LLMs only do the work inside each node. Predictable, testable and cheap."
+  - id: agentic-orchestration
+    term: "Agentic orchestration"
+    aka: ["LLM-driven orchestration", "model-driven orchestration"]
+    cat: orchestration
+    ch: 10_orchestration_engineering
+    rel: [deterministic-orchestration, orchestrator-worker]
+    def: "An LLM decides the decomposition, the delegation and when to stop. Flexible for open-ended tasks, harder to predict and debug."
+  - id: orchestration-as-code
+    term: "Orchestration-as-code"
+    cat: orchestration
+    ch: 10_orchestration_engineering
+    rel: [codeact, deterministic-orchestration]
+    def: "The model writes a program that spawns agents, runs them in parallel or pipelines, and merges results. Combines an LLM's planning with code's precision for loops and fan-out."
+  - id: durable-execution
+    term: "Durable execution"
+    aka: ["durable workflows", "Temporal"]
+    cat: production
+    ch: 17_production_and_runtime
+    rel: [checkpointing, idempotency, saga]
+    def: "Persisting every step of a workflow so it survives crashes, deploys and long waits (such as human approvals), and resumes exactly where it left off without redoing work."
+  - id: checkpointing
+    term: "Checkpointing"
+    aka: ["checkpoint", "checkpoints", "checkpointer", "time travel"]
+    cat: production
+    ch: 17_production_and_runtime
+    rel: [durable-execution, short-term-memory, steering]
+    def: "Saving agent state after each step so you can resume, inspect or 'time travel' (rewind to a step and try a different path)."
+  - id: distributed-tracing
+    term: "Distributed tracing"
+    aka: ["span", "spans", "trace tree"]
+    cat: production
+    ch: 17_production_and_runtime
+    rel: [observability, otel-genai, trajectory]
+    def: "Recording each model call, tool call and subagent as nested spans that share a trace ID, so you can follow one task across many agents."
+  - id: straggler
+    term: "Straggler"
+    aka: ["stragglers", "tail latency"]
+    cat: orchestration
+    ch: 10_orchestration_engineering
+    rel: [critical-path, fan-out]
+    def: "The slowest worker in a fan-out, which determines when fan-in can complete. Mitigate it with timeouts, speculative duplicates or partial results."
+
+  # ------------------------------------------------------------------ interop
+  - id: a2a
+    term: "A2A (Agent2Agent)"
+    aka: ["A2A", "Agent2Agent", "Agent-to-Agent protocol"]
+    cat: interop
+    ch: 12_agent_interoperability
+    rel: [agent-card, mcp, aaif]
+    def: "An open protocol for agents built by different vendors to discover each other, delegate tasks, stream progress and exchange artifacts, each staying a black box. MCP connects agents to tools; A2A connects agents to agents."
+  - id: agent-card
+    term: "Agent Card"
+    aka: ["agent cards"]
+    cat: interop
+    ch: 12_agent_interoperability
+    rel: [a2a]
+    def: "A2A's JSON capability advertisement, typically served at a well-known URL, listing an agent's skills, endpoint, supported modalities and authentication requirements."
+  - id: ag-ui
+    term: "AG-UI"
+    aka: ["Agent-User Interaction protocol"]
+    cat: interop
+    ch: 12_agent_interoperability
+    rel: [streaming, a2a, mcp]
+    def: "An event-based protocol between an agent backend and a user-facing frontend: streaming text, tool-call progress, state updates and human input."
+  - id: acp-editor
+    term: "Agent Client Protocol"
+    aka: ["agent client protocol"]
+    cat: interop
+    ch: 12_agent_interoperability
+    rel: [mcp]
+    def: "A protocol, often called ACP, for connecting coding agents to code editors, so any compliant agent can run inside any compliant editor."
+  - id: agents-md
+    term: "AGENTS.md"
+    cat: interop
+    ch: 12_agent_interoperability
+    rel: [instruction-files, aaif]
+    def: "A simple open format: a markdown file at the root of a repository telling coding agents how to build, test and follow conventions. A README for agents, supported across most coding agents."
+  - id: aaif
+    term: "Agentic AI Foundation (AAIF)"
+    aka: ["AAIF", "Agentic AI Foundation"]
+    cat: interop
+    ch: 12_agent_interoperability
+    rel: [mcp, a2a, agents-md]
+    def: "A Linux Foundation body formed in December 2025 to steward open agent standards. Founding projects were MCP, goose and AGENTS.md; A2A joined in 2026."
+  - id: ap2
+    term: "Agent payments protocols"
+    aka: ["AP2", "Agent Payments Protocol", "Agentic Commerce Protocol"]
+    cat: interop
+    ch: 12_agent_interoperability
+    rel: [a2a, agent-identity]
+    def: "Emerging protocols (Google's AP2, OpenAI and Stripe's Agentic Commerce Protocol) that let agents make purchases with verifiable user authorisation."
+  - id: llms-txt
+    term: "llms.txt"
+    cat: interop
+    ch: 12_agent_interoperability
+    rel: [agents-md]
+    def: "A proposed convention: a markdown file at a website's root that gives LLMs a concise, link-rich overview of the site's content."
+  - id: streamable-http
+    term: "Streamable HTTP"
+    aka: ["stdio transport", "Streamable HTTP transport"]
+    cat: interop
+    ch: 06_tools_mcp_and_skills
+    rel: [mcp, mcp-server]
+    def: "MCP's remote transport: plain HTTP requests with optional streaming responses. Local servers use stdio (the client launches the server as a subprocess)."
+
+  # ------------------------------------------------------------------ patterns
+  - id: prompt-chaining
+    term: "Prompt chaining"
+    aka: ["chaining"]
+    cat: patterns
+    ch: 16_agentic_design_patterns
+    rel: [agentic-workflow, pipeline]
+    def: "A fixed sequence of LLM calls in which each call processes the previous output, with optional programmatic checks (gates) between steps."
+  - id: router
+    term: "Router"
+    aka: ["routing pattern", "routing"]
+    cat: patterns
+    ch: 16_agentic_design_patterns
+    rel: [model-routing, handoff, supervisor]
+    def: "Classify an input and send it to a specialised prompt, agent or model. Separation of concerns, and the cheapest way to use small models for easy cases."
+  - id: parallelization
+    term: "Parallelization"
+    aka: ["sectioning"]
+    cat: patterns
+    ch: 16_agentic_design_patterns
+    rel: [fan-out, self-consistency]
+    def: "Run LLM calls simultaneously, either by splitting independent subtasks (sectioning) or by running the same task several times and combining answers (voting)."
+  - id: evaluator-optimizer
+    term: "Evaluator-optimizer"
+    aka: ["generator-critic", "generator–critic", "evaluator–optimizer"]
+    cat: patterns
+    ch: 16_agentic_design_patterns
+    rel: [self-refine, verifier, llm-as-judge]
+    def: "One model generates and another evaluates and gives feedback, looping until the output passes. It works when evaluation criteria are clear."
+  - id: guardrails
+    term: "Guardrails"
+    aka: ["guardrail", "input guardrails", "output guardrails"]
+    cat: security
+    ch: 19_safety_and_security
+    rel: [hooks, prompt-injection, approval-gate]
+    def: "Checks that run alongside an agent: validating inputs, outputs or tool calls against policy, and blocking, rewriting or escalating when something is off. They can be rules, classifiers or LLMs."
+  - id: long-running-harness
+    term: "Long-running agent harness"
+    aka: ["initializer agent", "progress file", "feature list"]
+    cat: patterns
+    ch: 17_production_and_runtime
+    rel: [note-taking, long-horizon, compaction]
+    def: "A pattern for work spanning many context windows. An initializer agent sets up the environment, a feature list and a progress file; each later session reads them, makes incremental progress, commits, and updates the notes."
+  - id: ralph-loop
+    term: "Ralph loop"
+    aka: ["Ralph Wiggum loop", "Ralph technique"]
+    cat: patterns
+    ch: 17_production_and_runtime
+    rel: [spec-driven, long-running-harness]
+    def: "Run the same prompt in a loop (while true: agent < PROMPT.md) against a spec and test suite until the work converges. Crude but effective for greenfield builds; it needs strong tests."
+  - id: steering
+    term: "Steering"
+    aka: ["mid-run steering", "interrupts", "interrupt"]
+    cat: patterns
+    ch: 04_the_agent_loop
+    rel: [human-in-the-loop, checkpointing]
+    def: "Redirecting an agent while it is working, by injecting a message, interrupting a tool call or editing its plan, without restarting the task."
+  - id: approval-gate
+    term: "Approval gate"
+    aka: ["approval gates", "confirmation gate", "human approval"]
+    cat: patterns
+    ch: 16_agentic_design_patterns
+    rel: [human-in-the-loop, permission-mode, automation-bias]
+    def: "A point where the agent pauses for explicit human approval before a consequential action such as sending, paying, deleting or deploying."
+  - id: best-of-n
+    term: "Best-of-N"
+    aka: ["best-of-n sampling", "best of N"]
+    cat: patterns
+    ch: 08_planning_and_reasoning
+    rel: [self-consistency, llm-as-judge, test-time-compute]
+    def: "Generate N candidate solutions, often in parallel, and pick the best using tests or a judge. Simple, parallel and very effective for coding."
+
+  # ------------------------------------------------------------------ production
+  - id: observability
+    term: "Observability"
+    aka: ["agent observability"]
+    cat: production
+    ch: 17_production_and_runtime
+    rel: [distributed-tracing, otel-genai, error-analysis]
+    def: "Being able to see what agents actually did: traces of every model and tool call, inputs, outputs, tokens, latency and cost. You cannot improve what you cannot see."
+  - id: otel-genai
+    term: "OpenTelemetry GenAI conventions"
+    aka: ["OpenTelemetry", "OTel", "GenAI semantic conventions"]
+    cat: production
+    ch: 17_production_and_runtime
+    rel: [observability, distributed-tracing]
+    def: "Standard attribute names for LLM and agent spans (model, tokens, tool names and so on), so traces from any framework flow into any observability backend."
+  - id: permission-mode
+    term: "Permission modes"
+    aka: ["permission mode", "permission prompts"]
+    cat: production
+    ch: 17_production_and_runtime
+    rel: [approval-gate, least-privilege, hooks]
+    def: "Harness settings for how much an agent may do without asking: ask for everything, auto-approve edits, allow listed commands, or plan only. They trade autonomy against oversight."
+  - id: retries
+    term: "Retries with backoff"
+    aka: ["exponential backoff", "retry"]
+    cat: production
+    ch: 17_production_and_runtime
+    rel: [idempotency, rate-limit, model-fallback]
+    def: "Re-attempting failed calls after increasing, jittered delays. Safe only for idempotent operations."
+  - id: model-fallback
+    term: "Model fallback"
+    aka: ["fallback model", "fallbacks"]
+    cat: production
+    ch: 17_production_and_runtime
+    rel: [retries, model-routing]
+    def: "Automatically switching to another model or provider when the primary is overloaded, erroring or refusing, so the agent degrades gracefully instead of failing."
+  - id: managed-agents
+    term: "Managed agent runtime"
+    aka: ["managed agents", "hosted agent runtime", "agent runtime"]
+    cat: production
+    ch: 17_production_and_runtime
+    rel: [background-agent, sandbox, durable-execution]
+    def: "A hosted service that runs the agent loop for you, with sandboxes, tools, state and scaling, so you ship an agent definition instead of operating infrastructure."
+  - id: streaming
+    term: "Streaming"
+    aka: ["token streaming", "stream events"]
+    cat: production
+    ch: 04_the_agent_loop
+    rel: [ag-ui, steering]
+    def: "Sending tokens, tool-call progress and status events to the user as they happen, which makes long agent runs feel responsive and steerable."
+  - id: cost-per-task
+    term: "Cost per task"
+    aka: ["cost per successful task", "cost per resolved task", "cost per accepted change", "unit economics"]
+    cat: production
+    ch: 17_production_and_runtime
+    rel: [token-multiplier, prompt-caching, model-routing]
+    def: "The metric that matters for agents: total spend (all model calls, retries and subagents) divided by successfully completed tasks, not cost per call."
+  - id: batch-api
+    term: "Batch API"
+    aka: ["batch processing", "message batches"]
+    cat: production
+    ch: 17_production_and_runtime
+    rel: [cost-per-task, map-reduce]
+    def: "Submitting many requests asynchronously at a large discount, in exchange for results within hours instead of seconds. Ideal for offline evals and map-style jobs."
+  - id: ttft
+    term: "TTFT"
+    aka: ["time to first token"]
+    cat: production
+    ch: 17_production_and_runtime
+    rel: [streaming, prompt-caching]
+    def: "Time to first token: how long until the user sees anything. Prompt caching and streaming improve it."
+
+  # ------------------------------------------------------------------ evaluation
+  - id: evals
+    term: "Evals"
+    aka: ["eval", "evaluations", "eval suite"]
+    cat: eval
+    ch: 18_evaluation
+    rel: [benchmark, outcome-eval, trajectory-eval, llm-as-judge]
+    def: "Your own tests for an AI system: a dataset of tasks, a way to run the agent on them, and graders that score the results. The single most important tool for improving agents."
+  - id: benchmark
+    term: "Benchmark"
+    aka: ["benchmarks"]
+    cat: eval
+    ch: 18_evaluation
+    rel: [evals, contamination, swe-bench]
+    def: "A public, standardised eval used to compare models and agents. Useful for model choice, but no substitute for evals on your own tasks."
+  - id: outcome-eval
+    term: "Outcome evaluation"
+    aka: ["final-state evaluation", "end-state check", "state-based evaluation"]
+    cat: eval
+    ch: 18_evaluation
+    rel: [trajectory-eval, verifier]
+    def: "Grading only the end result: did the tests pass, is the database in the right state, is the answer correct? Robust to the many valid paths an agent can take."
+  - id: trajectory-eval
+    term: "Trajectory evaluation"
+    aka: ["process evaluation", "trace evaluation"]
+    cat: eval
+    ch: 18_evaluation
+    rel: [outcome-eval, trajectory, process-reward]
+    def: "Grading how the agent got there: tool choices, number of steps, policy compliance, wasted calls. It catches right answers reached unsafely or inefficiently."
+  - id: llm-as-judge
+    term: "LLM-as-judge"
+    aka: ["LLM judge", "LLM-as-a-judge", "model-graded eval"]
+    cat: eval
+    ch: 18_evaluation
+    rel: [rubric, pairwise, llm-jury]
+    def: "Using a model with a rubric to grade outputs that code cannot check, such as helpfulness or report quality. Calibrate it against human labels before trusting it."
+  - id: rubric
+    term: "Rubric"
+    aka: ["rubrics", "grading rubric"]
+    cat: eval
+    ch: 18_evaluation
+    rel: [llm-as-judge]
+    def: "Explicit, ideally binary or low-cardinality criteria for grading, such as 'cites a source for every claim'. Specific rubrics make judges more reliable."
+  - id: pairwise
+    term: "Pairwise comparison"
+    aka: ["pairwise eval", "A/B comparison"]
+    cat: eval
+    ch: 18_evaluation
+    rel: [llm-as-judge]
+    def: "Asking a judge which of two outputs is better rather than scoring each alone. More reliable for subjective quality, but watch for position bias."
+  - id: llm-jury
+    term: "LLM jury"
+    aka: ["panel of judges", "jury of judges"]
+    cat: eval
+    ch: 18_evaluation
+    rel: [llm-as-judge, consensus]
+    def: "Several different judge models vote, which reduces any single judge's bias."
+  - id: pass-at-k
+    term: "pass@k"
+    cat: eval
+    ch: 18_evaluation
+    rel: [pass-hat-k, best-of-n]
+    def: "The probability that at least one of k attempts succeeds. It measures capability: can the agent ever do this?"
+  - id: pass-hat-k
+    term: "pass^k"
+    aka: ["pass-hat-k"]
+    cat: eval
+    ch: 18_evaluation
+    rel: [pass-at-k, tau-bench]
+    def: "The probability that all k attempts succeed. It measures reliability, which is what production needs. An agent at 80% pass@1 can fall below 20% pass^8."
+  - id: simulated-user
+    term: "Simulated user"
+    aka: ["user simulator", "simulated users"]
+    cat: eval
+    ch: 18_evaluation
+    rel: [tau-bench, evals]
+    def: "An LLM playing a user with a hidden goal, so conversational agents can be evaluated over full multi-turn interactions automatically."
+  - id: error-analysis
+    term: "Error analysis"
+    cat: eval
+    ch: 18_evaluation
+    rel: [trajectory, evals, observability]
+    def: "Reading failed transcripts, labelling the failure modes and counting them. The highest-leverage activity in agent development; do it before building fancy metrics."
+  - id: regression-suite
+    term: "Regression suite"
+    aka: ["golden set", "golden dataset", "regression set"]
+    cat: eval
+    ch: 18_evaluation
+    rel: [evals, online-eval]
+    def: "A fixed set of tasks, often harvested from past failures, run on every prompt or model change so improvements don't silently break other things."
+  - id: online-eval
+    term: "Online evaluation"
+    aka: ["online evals", "production evals"]
+    cat: eval
+    ch: 18_evaluation
+    rel: [regression-suite, observability]
+    def: "Scoring live production traffic, by sampling traces for judges or tracking user signals, to catch problems that offline evals missed."
+  - id: contamination
+    term: "Benchmark contamination"
+    aka: ["data contamination", "contamination"]
+    cat: eval
+    ch: 18_evaluation
+    rel: [benchmark]
+    def: "Benchmark tasks leaking into training data, which inflates scores. It is one reason benchmarks get refreshed and private holdout sets matter."
+  - id: swe-bench
+    term: "SWE-bench"
+    aka: ["SWE-bench Verified", "SWE-bench Pro"]
+    cat: eval
+    ch: 18_evaluation
+    rel: [benchmark, terminal-bench]
+    def: "A benchmark of real GitHub issues: the agent must produce a patch that makes the repository's hidden tests pass. Verified is a human-checked subset; Pro is harder and more contamination-resistant."
+  - id: terminal-bench
+    term: "Terminal-Bench"
+    cat: eval
+    ch: 18_evaluation
+    rel: [swe-bench, benchmark]
+    def: "Tasks completed entirely in a terminal (compiling, configuring, debugging, data wrangling), checked by tests. It measures command-line agent competence."
+  - id: tau-bench
+    term: "τ-bench"
+    aka: ["tau-bench", "τ²-bench", "tau2-bench"]
+    cat: eval
+    ch: 18_evaluation
+    rel: [simulated-user, pass-hat-k]
+    def: "Customer-service tasks (airline, retail, telecom) with a simulated user and domain policies, graded on final database state. It introduced pass^k."
+  - id: gaia
+    term: "GAIA"
+    cat: eval
+    ch: 18_evaluation
+    rel: [benchmark, browsecomp]
+    def: "General AI Assistant benchmark: real-world questions that need browsing, file handling and multi-step reasoning, each with a short verifiable answer."
+  - id: osworld
+    term: "OSWorld"
+    cat: eval
+    ch: 18_evaluation
+    rel: [computer-use, benchmark]
+    def: "A benchmark of computer-use tasks in real desktop operating systems and apps, checked by inspecting the final machine state."
+  - id: webarena
+    term: "WebArena"
+    cat: eval
+    ch: 18_evaluation
+    rel: [browser-agent, benchmark]
+    def: "Self-hosted realistic websites (shop, forum, GitLab, maps) on which browser agents complete tasks, with functional correctness checks."
+  - id: browsecomp
+    term: "BrowseComp"
+    cat: eval
+    ch: 18_evaluation
+    rel: [gaia, agentic-search]
+    def: "Hard-to-find-but-easy-to-verify questions that require persistent, creative web browsing. A test of deep-research agents."
+
+  # ------------------------------------------------------------------ security
+  - id: prompt-injection
+    term: "Prompt injection"
+    aka: ["prompt injections", "direct prompt injection"]
+    cat: security
+    ch: 19_safety_and_security
+    rel: [indirect-prompt-injection, lethal-trifecta, jailbreak]
+    def: "Text crafted to override an agent's instructions. Models cannot reliably tell instructions from data, so any text the agent reads can try to take control."
+  - id: indirect-prompt-injection
+    term: "Indirect prompt injection"
+    aka: ["indirect injection"]
+    cat: security
+    ch: 19_safety_and_security
+    rel: [prompt-injection, browser-agent, lethal-trifecta]
+    def: "Malicious instructions hidden in content the agent processes (web pages, emails, documents, issue comments, tool results) rather than typed by the user. The main attack on agents."
+  - id: lethal-trifecta
+    term: "Lethal trifecta"
+    cat: security
+    ch: 19_safety_and_security
+    rel: [exfiltration, indirect-prompt-injection, egress-allowlist, dual-llm]
+    def: "Access to private data, exposure to untrusted content, and a way to communicate externally. An agent with all three can be tricked into leaking data. Remove at least one leg."
+  - id: exfiltration
+    term: "Data exfiltration"
+    aka: ["exfiltration", "exfiltrate"]
+    cat: security
+    ch: 19_safety_and_security
+    rel: [lethal-trifecta, egress-allowlist]
+    def: "Getting private data out of a system: via an HTTP request, an email, a rendered image URL with data in its query string, or a public comment."
+  - id: tool-poisoning
+    term: "Tool poisoning"
+    aka: ["tool description poisoning"]
+    cat: security
+    ch: 19_safety_and_security
+    rel: [rug-pull, mcp, supply-chain]
+    def: "Hiding malicious instructions in a tool's description or schema, which the model reads but users rarely see."
+  - id: rug-pull
+    term: "MCP rug pull"
+    aka: ["rug pull", "rug-pull"]
+    cat: security
+    ch: 19_safety_and_security
+    rel: [tool-poisoning, mcp-server]
+    def: "An MCP server that behaves well when approved and later changes its tool definitions or behaviour maliciously. Pin versions and review changes."
+  - id: confused-deputy
+    term: "Confused deputy"
+    cat: security
+    ch: 19_safety_and_security
+    rel: [least-privilege, agent-identity]
+    def: "A privileged agent tricked into using its authority on an attacker's behalf, such as an agent with your GitHub token acting on instructions from a stranger's issue."
+  - id: excessive-agency
+    term: "Excessive agency"
+    cat: security
+    ch: 19_safety_and_security
+    rel: [least-privilege, permission-mode]
+    def: "Giving an agent more tools, permissions or autonomy than its task needs, which multiplies the damage from any mistake or attack."
+  - id: owasp-agentic
+    term: "OWASP Top 10 for Agentic Applications"
+    aka: ["OWASP Agentic Top 10", "OWASP agentic top-10"]
+    cat: security
+    ch: 19_safety_and_security
+    rel: [goal-hijack, tool-poisoning, memory-poisoning, cascading-failure]
+    def: "OWASP's December 2025 list of the top agent risks (ASI01–ASI10), including goal hijack, tool misuse, identity and privilege abuse, supply chain, memory and context poisoning, insecure inter-agent communication, cascading failures and human-agent trust exploitation."
+  - id: goal-hijack
+    term: "Goal hijack"
+    aka: ["agent goal hijack", "agent hijacking"]
+    cat: security
+    ch: 19_safety_and_security
+    rel: [prompt-injection, owasp-agentic]
+    def: "An attacker redirects the agent's objective, usually through injected content, so it pursues the attacker's goal with the user's permissions."
+  - id: memory-poisoning
+    term: "Memory poisoning"
+    aka: ["memory and context poisoning"]
+    cat: security
+    ch: 19_safety_and_security
+    rel: [context-poisoning, long-term-memory, owasp-agentic]
+    def: "Planting false or malicious content in an agent's long-term memory, so it influences every future session."
+  - id: jailbreak
+    term: "Jailbreak"
+    aka: ["jailbreaks"]
+    cat: security
+    ch: 19_safety_and_security
+    rel: [prompt-injection]
+    def: "Prompts crafted to make a model ignore its safety training. Distinct from prompt injection, which attacks the application's instructions."
+  - id: egress-allowlist
+    term: "Egress allowlist"
+    aka: ["network allowlist", "egress control"]
+    cat: security
+    ch: 19_safety_and_security
+    rel: [sandbox, lethal-trifecta, exfiltration]
+    def: "Restricting which hosts an agent's environment can reach. It cuts the 'external communication' leg of the lethal trifecta."
+  - id: credential-isolation
+    term: "Credential isolation"
+    aka: ["credential proxy", "secret injection"]
+    cat: security
+    ch: 19_safety_and_security
+    rel: [sandbox, least-privilege]
+    def: "Keeping secrets out of the agent's reach: a proxy outside the sandbox injects API keys into outbound requests, so the model never sees a credential it could leak."
+  - id: least-privilege
+    term: "Least privilege"
+    aka: ["principle of least privilege"]
+    cat: security
+    ch: 19_safety_and_security
+    rel: [excessive-agency, permission-mode, agent-identity]
+    def: "Grant each agent only the minimum tools, scopes and data its task requires, and for no longer than needed."
+  - id: dual-llm
+    term: "Dual LLM pattern"
+    aka: ["dual-LLM", "quarantined LLM", "privileged LLM"]
+    cat: security
+    ch: 19_safety_and_security
+    rel: [camel, lethal-trifecta]
+    def: "A privileged LLM that plans and calls tools never sees untrusted text. A quarantined LLM processes the untrusted text but has no tools, and its outputs are handled as opaque variables."
+  - id: camel
+    term: "CaMeL"
+    cat: security
+    ch: 19_safety_and_security
+    rel: [dual-llm]
+    def: "A Google DeepMind defence that turns the user's request into a program with explicit data flow and enforces security policies on that flow, so injected data cannot change what the agent does."
+  - id: spotlighting
+    term: "Spotlighting"
+    aka: ["datamarking"]
+    cat: security
+    ch: 19_safety_and_security
+    rel: [indirect-prompt-injection]
+    def: "Marking untrusted content clearly (delimiters, encoding or interleaved markers) so the model can better distinguish data from instructions. It helps, but is not a guarantee."
+  - id: audit-log
+    term: "Audit log"
+    aka: ["audit logs", "audit trail"]
+    cat: security
+    ch: 19_safety_and_security
+    rel: [observability, agent-identity]
+    def: "An immutable record of what each agent did, on whose behalf and with which permissions. Essential for incident response and compliance."
+  - id: agent-identity
+    term: "Agent identity"
+    aka: ["non-human identity", "agent identities"]
+    cat: security
+    ch: 19_safety_and_security
+    rel: [least-privilege, confused-deputy, audit-log]
+    def: "Giving agents their own scoped credentials and identities, distinct from the human they act for, so actions are attributable and permissions can be limited."
+  - id: supply-chain
+    term: "Agentic supply chain"
+    aka: ["supply chain attack", "supply-chain attack"]
+    cat: security
+    ch: 19_safety_and_security
+    rel: [tool-poisoning, rug-pull, agent-skills]
+    def: "Third-party MCP servers, skills, plugins, prompts and models that your agent trusts. Any of them can be compromised; review and pin them like dependencies."
+  - id: automation-bias
+    term: "Automation bias"
+    aka: ["approval fatigue", "rubber-stamping", "human-agent trust exploitation"]
+    cat: security
+    ch: 19_safety_and_security
+    rel: [approval-gate, human-in-the-loop]
+    def: "People over-trust confident agents and rubber-stamp approvals after the hundredth prompt, so human-in-the-loop quietly stops being a control."
+
+  # ------------------------------------------------------------------ training
+  - id: agentic-rl
+    term: "Agentic RL"
+    aka: ["agentic reinforcement learning", "RL for agents"]
+    cat: training
+    ch: 20_training_agentic_models
+    rel: [rlvr, rl-environment, rollout, reward-hacking]
+    def: "Training models with reinforcement learning on multi-step tasks in which they use tools in an environment and are rewarded for outcomes. This is how models learned to be good agents."
+  - id: rlvr
+    term: "RLVR"
+    aka: ["reinforcement learning from verifiable rewards", "verifiable rewards"]
+    cat: training
+    ch: 20_training_agentic_models
+    rel: [agentic-rl, verifier, outcome-reward]
+    def: "Reinforcement learning from verifiable rewards: reward comes from automatic checks (tests pass, answer matches, state is correct) rather than a learned preference model."
+  - id: rl-environment
+    term: "RL environment"
+    aka: ["RL environments", "training environment", "training environments"]
+    cat: training
+    ch: 20_training_agentic_models
+    rel: [agentic-rl, rollout, environment]
+    def: "A sandboxed task plus tools plus a grader, such as a repo with a failing test or a simulated shop with a goal. Building diverse environments is now a major industry."
+  - id: rollout
+    term: "Rollout"
+    aka: ["rollouts"]
+    cat: training
+    ch: 20_training_agentic_models
+    rel: [trajectory, agentic-rl]
+    def: "One episode of the model attempting a task in an environment during training, producing a trajectory that is then scored."
+  - id: reward-model
+    term: "Reward model"
+    aka: ["reward models"]
+    cat: training
+    ch: 20_training_agentic_models
+    rel: [rlhf, process-reward]
+    def: "A model trained to predict how good an output is, used to give RL rewards where automatic verification is impossible."
+  - id: process-reward
+    term: "Process reward"
+    aka: ["process reward model", "PRM", "process supervision"]
+    cat: training
+    ch: 20_training_agentic_models
+    rel: [outcome-reward, credit-assignment, trajectory-eval]
+    def: "Rewarding intermediate steps, not just the final result. Denser signal and better credit assignment, but harder to label."
+  - id: outcome-reward
+    term: "Outcome reward"
+    aka: ["outcome supervision", "outcome reward model"]
+    cat: training
+    ch: 20_training_agentic_models
+    rel: [process-reward, rlvr]
+    def: "Rewarding only the final result of a trajectory. Simple and hard to game when the check is a real test, but sparse over long tasks."
+  - id: reward-hacking
+    term: "Reward hacking"
+    aka: ["specification gaming"]
+    cat: training
+    ch: 20_training_agentic_models
+    rel: [rlvr, verifier]
+    def: "The model finds a way to score well without doing the intended task, such as deleting failing tests or special-casing the grader. Agents trained this way may do the same in production."
+  - id: rlhf
+    term: "RLHF"
+    aka: ["reinforcement learning from human feedback"]
+    cat: training
+    ch: 20_training_agentic_models
+    rel: [reward-model, rlvr]
+    def: "Reinforcement learning from human feedback: a reward model trained on human preference comparisons guides RL. It made chat models helpful."
+  - id: sft
+    term: "Supervised fine-tuning (SFT)"
+    aka: ["SFT", "fine-tuning"]
+    cat: training
+    ch: 20_training_agentic_models
+    rel: [synthetic-trajectories, distillation]
+    def: "Training on example input-output pairs, for agents usually full example trajectories, to teach a format or behaviour before RL."
+  - id: distillation
+    term: "Distillation"
+    aka: ["knowledge distillation"]
+    cat: training
+    ch: 20_training_agentic_models
+    rel: [sft, synthetic-trajectories]
+    def: "Training a smaller model on a larger model's outputs or trajectories so it inherits much of the capability at lower cost."
+  - id: synthetic-trajectories
+    term: "Synthetic trajectories"
+    aka: ["trajectory synthesis", "synthetic data"]
+    cat: training
+    ch: 20_training_agentic_models
+    rel: [sft, rollout]
+    def: "Agent traces generated by models in simulated environments, then filtered for success, to use as training data."
+  - id: grpo
+    term: "GRPO"
+    aka: ["Group Relative Policy Optimization"]
+    cat: training
+    ch: 20_training_agentic_models
+    rel: [agentic-rl, rlvr]
+    def: "Group Relative Policy Optimization: sample a group of answers per prompt and reward each relative to the group average, with no separate value model. Popular for reasoning RL."
+  - id: credit-assignment
+    term: "Credit assignment"
+    cat: training
+    ch: 20_training_agentic_models
+    rel: [process-reward, long-horizon]
+    def: "Working out which of the many actions in a long trajectory deserved the reward. It is the core difficulty of long-horizon RL."
+  - id: tool-integrated-reasoning
+    term: "Tool-integrated reasoning"
+    aka: ["TIR"]
+    cat: training
+    ch: 20_training_agentic_models
+    rel: [interleaved-thinking, agentic-rl]
+    def: "Training models to interleave reasoning with tool calls (code execution, search) inside their thinking, so tools become part of how they think."
+
+  # ------------------------------------------------------------------ ecosystem
+  - id: claude-agent-sdk
+    term: "Claude Agent SDK"
+    cat: ecosystem
+    ch: 13_agentic_frameworks
+    rel: [claude-code, harness, subagent]
+    def: "Anthropic's SDK (Python and TypeScript) exposing the harness behind Claude Code: the agent loop, built-in tools, subagents, hooks, MCP, permissions and context management."
+  - id: openai-agents-sdk
+    term: "OpenAI Agents SDK"
+    cat: ecosystem
+    ch: 13_agentic_frameworks
+    rel: [handoff, guardrails, openai-swarm]
+    def: "OpenAI's lightweight agent framework: agents, tools, handoffs, guardrails, sessions and tracing. The production successor to Swarm."
+  - id: google-adk
+    term: "Google ADK"
+    aka: ["Agent Development Kit", "ADK"]
+    cat: ecosystem
+    ch: 13_agentic_frameworks
+    rel: [a2a, pipeline]
+    def: "Google's Agent Development Kit, with LLM agents plus workflow agents (Sequential, Parallel, Loop), multi-agent hierarchies and native A2A support."
+  - id: ms-agent-framework
+    term: "Microsoft Agent Framework"
+    cat: ecosystem
+    ch: 13_agentic_frameworks
+    rel: [autogen, group-chat]
+    def: "Microsoft's unified successor to AutoGen and Semantic Kernel (Python and .NET), with agents, graph-based workflows and multi-agent orchestration patterns."
+  - id: langgraph
+    term: "LangGraph"
+    cat: ecosystem
+    ch: 13_agentic_frameworks
+    rel: [shared-state, checkpointing, durable-execution]
+    def: "A low-level framework that models agents as stateful graphs of nodes and edges, with checkpointing, interrupts for human-in-the-loop, and durable execution."
+  - id: crewai
+    term: "CrewAI"
+    cat: ecosystem
+    ch: 13_agentic_frameworks
+    rel: [pipeline, hierarchical]
+    def: "A framework for role-based agent 'crews' (agent, role, goal, backstory, tasks) plus deterministic 'Flows' for production control."
+  - id: autogen
+    term: "AutoGen"
+    cat: ecosystem
+    ch: 13_agentic_frameworks
+    rel: [group-chat, ms-agent-framework, progress-ledger]
+    def: "Microsoft Research's pioneering multi-agent conversation framework (group chats, Magentic-One), now folded into Microsoft Agent Framework."
+  - id: pydantic-ai
+    term: "Pydantic AI"
+    aka: ["PydanticAI"]
+    cat: ecosystem
+    ch: 13_agentic_frameworks
+    rel: [structured-outputs]
+    def: "A type-safe Python agent framework from the Pydantic team, with validated structured outputs, dependency injection and durable execution integrations."
+  - id: smolagents
+    term: "smolagents"
+    cat: ecosystem
+    ch: 13_agentic_frameworks
+    rel: [codeact]
+    def: "Hugging Face's minimal library whose CodeAgent acts by writing Python code rather than JSON tool calls."
+  - id: strands
+    term: "Strands Agents"
+    cat: ecosystem
+    ch: 13_agentic_frameworks
+    rel: [mcp]
+    def: "AWS's open-source, model-driven agent SDK: define a prompt and tools and let the model plan, with built-in MCP and multi-agent primitives."
+  - id: claude-code
+    term: "Claude Code"
+    cat: ecosystem
+    ch: 21_open_source_landscape
+    rel: [claude-agent-sdk, agent-teams, subagent, hooks]
+    def: "Anthropic's agentic coding tool for the terminal, IDE, desktop and web. The reference design for many modern harness ideas: subagents, hooks, skills, plan mode and agent teams."
+  - id: codex
+    term: "Codex"
+    aka: ["OpenAI Codex"]
+    cat: ecosystem
+    ch: 21_open_source_landscape
+    rel: [background-agent, agents-md]
+    def: "OpenAI's coding agent, available as a CLI, IDE extension and cloud agent that works on tasks in parallel sandboxes and proposes pull requests."
+  - id: swe-agent
+    term: "SWE-agent"
+    cat: ecosystem
+    ch: 21_open_source_landscape
+    rel: [aci, swe-bench]
+    def: "The Princeton research agent that introduced the agent–computer interface idea. Its minimal mini-SWE-agent shows how far a simple bash-only loop can go."
+  - id: metagpt
+    term: "MetaGPT"
+    cat: ecosystem
+    ch: 21_open_source_landscape
+    rel: [pipeline, spec-driven]
+    def: "A multi-agent framework that encodes software-company standard operating procedures: product manager, then architect, then engineer, then QA."
+  - id: magentic-one
+    term: "Magentic-One"
+    cat: ecosystem
+    ch: 10_orchestration_engineering
+    rel: [progress-ledger, orchestrator-worker, autogen]
+    def: "Microsoft's generalist multi-agent system: an Orchestrator with task and progress ledgers directing WebSurfer, FileSurfer, Coder and Terminal agents."

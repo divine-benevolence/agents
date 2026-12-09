@@ -1,0 +1,151 @@
+---
+layout: default
+title: "Home"
+page_type: home
+wide: true
+---
+{%- assign all = site.data.chapters.chapters -%}
+{%- assign labs = all | where_exp: "c", "c.lab" -%}
+{%- assign newch = all | where: "new", true -%}
+<section class="hero">
+  <span class="hero-eyebrow">✦ {{ site.last_updated }} edition · {{ newch.size }} new chapters on swarms, orchestration &amp; context engineering</span>
+  <h1>Understand AI agents by <span class="grad">playing with them.</span></h1>
+  <p class="hero-lede">A complete, hands-on guide to how modern agents actually work: the loop, context engineering, tools and MCP, memory, multi-agent orchestration and swarms, evals and security. Every term is one hover away, and every big idea has a lab you can poke at.</p>
+  <div class="hero-cta">
+    <a class="btn btn-primary" href="{{ '/01_what_are_agents' | relative_url }}" id="startBtn">Start reading →</a>
+    <a class="btn" href="{{ '/labs' | relative_url }}">⚗ Try the labs</a>
+    <a class="btn" href="{{ '/glossary' | relative_url }}">Aa Browse {{ site.data.glossary.terms.size }} terms</a>
+  </div>
+  <div class="hero-stats">
+    <div><div class="stat-num">{{ all.size }}</div><div class="stat-label">chapters in 6 parts</div></div>
+    <div><div class="stat-num">{{ site.data.glossary.terms.size }}</div><div class="stat-label">glossary terms, linked inline</div></div>
+    <div><div class="stat-num">{{ labs.size }}</div><div class="stat-label">interactive labs</div></div>
+    <div><div class="stat-num" id="homeProgress">0%</div><div class="stat-label">of the guide read by you</div></div>
+  </div>
+</section>
+
+<div class="section-head">
+  <h2 id="paths">Pick a path</h2>
+  <p>Not sure where to start? Choose a goal.</p>
+</div>
+<div class="path-picker" data-no-terms>
+  <div class="path-tabs" role="tablist">
+    <button class="path-tab" role="tab" aria-selected="true" data-path="build">I want to build something</button>
+    <button class="path-tab" role="tab" aria-selected="false" data-path="multi">Multi-agent &amp; swarms</button>
+    <button class="path-tab" role="tab" aria-selected="false" data-path="deep">Deep understanding</button>
+    <button class="path-tab" role="tab" aria-selected="false" data-path="prod">Ship to production</button>
+    <button class="path-tab" role="tab" aria-selected="false" data-path="interview">Interview prep</button>
+  </div>
+  <div class="path-steps" id="pathSteps"></div>
+  <p class="path-note" id="pathNote"></p>
+</div>
+
+<div class="section-head">
+  <h2 id="labs">Interactive labs</h2>
+  <p><a href="{{ '/labs' | relative_url }}">All labs on one page →</a></p>
+</div>
+<div class="card-grid">
+  {%- for c in labs %}
+  {%- assign p = site.data.chapters.parts | where: "id", c.part | first %}
+  <a class="tile" href="{{ '/' | append: c.slug | relative_url }}#lab" style="--c: var(--{{ p.color }})">
+    <span class="tile-kicker">⚗ Lab · Ch {{ c.num }}</span>
+    <span class="tile-title">{{ c.lab }}</span>
+    <span class="tile-desc">{{ c.summary }}</span>
+  </a>
+  {%- endfor %}
+  <a class="tile" href="{{ '/glossary' | relative_url }}#map" style="--c: var(--cyan)">
+    <span class="tile-kicker">Aa Explore</span>
+    <span class="tile-title">Concept map &amp; flashcards</span>
+    <span class="tile-desc">See how {{ site.data.glossary.terms.size }} ideas connect, then drill them with spaced-repetition flashcards.</span>
+  </a>
+</div>
+
+<div class="section-head">
+  <h2 id="term-of-the-day">Term of the day</h2>
+  <p><a href="{{ '/glossary' | relative_url }}">Full glossary →</a></p>
+</div>
+<div class="tile" id="termOfDay" style="--c: var(--purple)" data-no-terms>
+  <span class="tile-kicker">Loading…</span>
+</div>
+
+<div class="section-head">
+  <h2 id="contents">The guide</h2>
+  <p>{{ all.size }} chapters · about {% assign mins = 0 %}{% for c in all %}{% assign mins = mins | plus: c.minutes %}{% endfor %}{{ mins | divided_by: 60 }} hours of reading</p>
+</div>
+{%- for p in site.data.chapters.parts %}
+<section class="part-block" style="--c: var(--{{ p.color }})">
+  <div class="part-head">
+    <span class="part-num">PART {{ forloop.index }}</span>
+    <span class="part-title">{{ p.title }}</span>
+    <span class="part-blurb">{{ p.blurb }}</span>
+  </div>
+  <div class="chapter-list">
+    {%- for c in all %}{% if c.part == p.id %}
+    <a class="chapter-row" href="{{ '/' | append: c.slug | relative_url }}" data-slug="{{ c.slug }}">
+      <span class="cr-num">{{ c.num }}</span>
+      <span>
+        <span class="cr-title">{{ c.title }}{% if c.new %} <span class="nav-badge">new</span>{% endif %}</span>
+        <span class="cr-sum" style="display:block">{{ c.summary }}</span>
+        {%- if c.lab %}<span class="cr-lab" style="display:block">⚗ {{ c.lab }}</span>{% endif %}
+      </span>
+      <span class="nav-check" aria-hidden="true"></span>
+    </a>
+    {%- endif %}{% endfor %}
+  </div>
+</section>
+{%- endfor %}
+
+<script type="module">
+  import { url, getJSON, readSet, h } from '{{ "/assets/js/lib.js" | relative_url }}';
+
+  const chapters = {{ all | jsonify }};
+  const bySlugNum = Object.fromEntries(chapters.map((c) => [c.num, c]));
+  const PATHS = {
+    build: { steps: ['01', '04', '05', '06', '13', '14'], note: 'The shortest route from zero to a working, well-engineered agent: mental model, the loop, context, tools, then build.' },
+    multi: { steps: ['04', '05', '09', '10', '11', '12', '15'], note: 'Everything about many agents working together: subagents, topologies, orchestration engineering, swarms, A2A, and a hands-on orchestrator build.' },
+    deep: { steps: ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '20'], note: 'Read Parts 1–3 in order, then the chapter on how agentic models are trained. Use the labs as you go.' },
+    prod: { steps: ['05', '10', '16', '17', '18', '19'], note: 'Context, orchestration and patterns, then runtime engineering, evals and security: what separates demos from products.' },
+    interview: { steps: ['03', '05', '09', '16', '18', '19', '22'], note: 'Core concepts and system-design patterns interviewers probe, plus evals and security, then the career guide. Drill the glossary flashcards.' },
+  };
+  const stepsEl = document.getElementById('pathSteps');
+  const noteEl = document.getElementById('pathNote');
+  function showPath(key) {
+    const p = PATHS[key];
+    stepsEl.innerHTML = '';
+    p.steps.forEach((num, i) => {
+      const c = bySlugNum[num];
+      if (i) stepsEl.append(h('span', { class: 'path-arrow', 'aria-hidden': 'true' }, '→'));
+      stepsEl.append(h('a', { class: 'path-step', href: url('/' + c.slug) }, h('b', {}, c.num), c.title));
+    });
+    noteEl.textContent = p.note;
+    document.querySelectorAll('.path-tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.path === key)));
+  }
+  document.querySelectorAll('.path-tab').forEach((t) => t.addEventListener('click', () => showPath(t.dataset.path)));
+  showPath('build');
+
+  const read = readSet();
+  document.getElementById('homeProgress').textContent = Math.round((chapters.filter((c) => read.has(c.slug)).length / chapters.length) * 100) + '%';
+  const firstUnread = chapters.find((c) => !read.has(c.slug));
+  if (read.size && firstUnread) {
+    const b = document.getElementById('startBtn');
+    b.textContent = `Continue: ${firstUnread.num} · ${firstUnread.title} →`;
+    b.href = url('/' + firstUnread.slug);
+  }
+
+  getJSON('/assets/data/glossary.json').then(({ terms, categories }) => {
+    const day = Math.floor(Date.now() / 864e5);
+    const pool = terms.filter((t) => t.auto !== false);
+    const t = pool[(day * 7919) % pool.length];
+    const cat = categories.find((c) => c.id === t.cat);
+    const el = document.getElementById('termOfDay');
+    el.innerHTML = '';
+    el.append(
+      h('span', { class: 'tile-kicker' }, cat ? cat.title : t.cat),
+      h('span', { class: 'tile-title' }, t.term),
+      h('span', { class: 'tile-desc' }, t.def),
+      h('span', { class: 'tile-foot' },
+        t.ch ? h('a', { href: url('/' + t.ch) }, 'Read the chapter →') : null,
+        h('a', { href: url('/glossary') + '#' + t.id }, 'See related terms →')),
+    );
+  });
+</script>
