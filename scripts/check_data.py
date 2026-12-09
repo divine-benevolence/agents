@@ -60,6 +60,11 @@ if os.path.exists(qpath):
                 errors.append(f"quizzes: {key}[{i}] answer out of range")
             if not item.get("why"):
                 errors.append(f"quizzes: {key}[{i}] missing explanation")
+            if len(set(item["options"])) != len(item["options"]):
+                errors.append(f"quizzes: {key}[{i}] has duplicate options")
+    for c in chapters["chapters"]:
+        if not q.get("c" + c["num"]):
+            errors.append(f"quizzes: chapter {c['num']} has no quiz")
 
 print(f"{len(g['terms'])} terms, {len(cats)} categories, {len(slugs)} chapters")
 if errors:

@@ -1,5 +1,906 @@
+# End-of-chapter checks, one list per chapter (c01 … c22).
+# Each item: q (question), options, answer (0-based index into options), why (shown after answering).
+# Text may use `code` and **bold**. Keep every answer consistent with its chapter, and vary the answer position.
+
 c01:
-  - q: "placeholder?"
-    options: ["a", "b"]
+  - q: "What separates an agent from an agentic workflow?"
+    options:
+      - "Agents use bigger models"
+      - "In an agent the model decides its own steps; in a workflow your code defines the path"
+      - "Workflows can't call tools"
+      - "Agents never need limits"
+    answer: 1
+    why: "Both are useful. Workflows are cheaper and more predictable; agents handle problems whose steps can't be known in advance."
+  - q: "Each step of an agent is 95% reliable and nothing checks its work. Roughly how often does a 20-step task succeed?"
+    options:
+      - "About 95%"
+      - "About 80%"
+      - "About 36%"
+      - "About 5%"
+    answer: 2
+    why: "0.95^20 ≈ 0.36. Errors compound, which is why agents need ways to **check and correct** their work, such as running the tests."
+  - q: "Which task is the best fit for an agent rather than a single LLM call?"
+    options:
+      - "Translating a paragraph"
+      - "Classifying an email as spam or not"
+      - "Fixing a bug in an unfamiliar codebase, checked by its test suite"
+      - "Summarising a document already in the prompt"
+    answer: 2
+    why: "The steps can't be known in advance, each depends on what the last found, and the tests verify the result."
+  - q: "Why does the minimal agent loop have `max_steps`?"
+    options:
+      - "The API requires it"
+      - "To make the model think harder"
+      - "It controls the context window size"
+      - "So the agent can't loop forever, spending money without progress"
+    answer: 3
+    why: "Unbounded loops were the first lesson of the AutoGPT era. Every serious harness caps steps, tokens and time."
+  - q: "What is the main antidote to hallucination in an agent?"
+    options:
+      - "A larger model"
+      - "A lower temperature"
+      - "Tools that let it check the evidence, such as reading the file or running the code, and cite it"
+      - "A longer system prompt"
+    answer: 2
+    why: "A well-built agent **checks** rather than recalls: it reads the file before editing it and runs the code before claiming it works."
+c02:
+  - q: "Which 2022 paper introduced interleaving reasoning, actions and observations, the pattern behind nearly every agent?"
+    options:
+      - "Toolformer"
+      - "ReAct"
+      - "Reflexion"
+      - "Voyager"
+    answer: 1
+    why: "ReAct's thought → action → observation loop is now built into models as tool calls and interleaved thinking."
+  - q: "What was the main lesson of the AutoGPT era (2023)?"
+    options:
+      - "Bigger context windows solve everything"
+      - "Agents should never use tools"
+      - "Unbounded autonomy fails; agents need limits, verification and humans at critical points"
+      - "Multi-agent systems are always better"
+    answer: 2
+    why: "Agents looped, repeated themselves and burned money. Step limits, budgets and checkpoints followed."
+  - q: "What did DeepSeek-R1 (January 2025) show?"
+    options:
+      - "Prompting alone can't produce reasoning"
+      - "Agents need no tools"
+      - "Open protocols are unnecessary"
+      - "Reasoning behaviours can emerge from RL with simple, verifiable rewards"
+    answer: 3
+    why: "Rewarding correct final answers was enough for long reasoning, self-checking and backtracking to emerge. The same recipe, applied to tool use, trains agents."
+  - q: "Which is NOT one of the four ingredients that made agents work by 2025–26?"
+    options:
+      - "Removing all human oversight"
+      - "Reliable tool calling"
+      - "Models trained to act"
+      - "Open protocols such as MCP"
     answer: 0
-    why: "because"
+    why: "Better harnesses, models trained with RL, reliable tool calling and open protocols came together. Human oversight remained at the critical points."
+  - q: "After the AutoGPT era, which way did the field swing first?"
+    options:
+      - "Towards fully autonomous agents with no limits"
+      - "Away from LLMs, back to hand-written rules"
+      - "Towards agentic workflows: controlled autonomy, with code owning the control flow"
+      - "Towards single-call chatbots only"
+    answer: 2
+    why: "As models improved, the pendulum swung partly back. Today's coding agents run on their own for long stretches, but inside sandboxes, with permissions, tests and checkpoints."
+c03:
+  - q: "What is the harness?"
+    options:
+      - "The model's weights"
+      - "All the code around the model that makes it an agent: loop, tools, context, memory, permissions"
+      - "A benchmark for agents"
+      - "The system prompt only"
+    answer: 1
+    why: "Agent = model + harness. The same model in two harnesses can behave like two different agents."
+  - q: "On each model call, what does the model know about the task?"
+    options:
+      - "Everything from previous sessions"
+      - "Whatever is in its vector database"
+      - "Only what is in its context window for that call"
+      - "Everything on the internet"
+    answer: 2
+    why: "Models have no memory between calls. Assembling the context is the harness's core job, which is why context engineering matters."
+  - q: "What defines an agent's action space?"
+    options:
+      - "The tools you expose (or code execution)"
+      - "Its context window"
+      - "Its training data"
+      - "The user's permissions"
+    answer: 0
+    why: "Tools are everything the agent can do. Code execution makes the action space nearly unbounded, which is powerful and risky."
+  - q: "Why does it help to ask whether an agent's environment can be reset?"
+    options:
+      - "It makes the model faster"
+      - "It reduces token usage"
+      - "It isn't useful"
+      - "Resettable environments make evals, retries and training possible"
+    answer: 3
+    why: "Fresh, resettable environments let you run repeated trials and recover from mistakes, and they are exactly what RL training uses."
+  - q: "Where do an agent's guardrails belong?"
+    options:
+      - "In the harness, enforced in code: tools, reachable files and hosts, approvals, and time and money limits"
+      - "In the model's own judgement"
+      - "Only in the system prompt"
+      - "In the training data"
+    answer: 0
+    why: "Guardrails decide what the agent is **allowed** to do. A model can be talked out of an instruction; code can't."
+c04:
+  - q: "The API returns `stop_reason: tool_use`. What should the loop do?"
+    options:
+      - "Run every requested tool, append all the results in one user message, and call the model again"
+      - "Return the text to the user"
+      - "Retry the same request"
+      - "Stop: the model is confused"
+    answer: 0
+    why: "That is one turn of the loop: act, then observe. Independent tool calls in one response can run in parallel."
+  - q: "A tool raises an exception (file not found). What should the harness do?"
+    options:
+      - "Crash the run so a developer notices"
+      - "Return the error to the model as a tool result marked as an error"
+      - "Silently skip the tool call"
+      - "Retry the same call forever"
+    answer: 1
+    why: "Errors are data. The model reads the error and tries another approach, instead of the whole run failing."
+  - q: "What is interleaved thinking?"
+    options:
+      - "Two models taking turns"
+      - "Thinking only before the first tool call"
+      - "Reasoning between tool calls, reflecting on each result before the next action"
+      - "Streaming tokens to the user"
+    answer: 2
+    why: "It is ReAct built into the model: think, act, observe the result, think again."
+  - q: "A user types a correction while a long agent run is in progress. How does the loop in this chapter deliver it?"
+    options:
+      - "It restarts the run with the new instruction"
+      - "It edits the system prompt"
+      - "It can't; users must wait"
+      - "It appends the note as text after the next batch of tool results"
+    answer: 3
+    why: "That is **steering**: the model sees the note at its next step, in order, without breaking the conversation's structure."
+  - q: "What is the natural way for an agent run to end?"
+    options:
+      - "The model replies without asking for a tool"
+      - "The step limit is reached"
+      - "The timeout fires"
+      - "The budget runs out"
+    answer: 0
+    why: "That is the goal-met exit. Step limits, budgets, timeouts, repeated-failure checks and humans are the safety exits."
+c05:
+  - q: "Why does prompt caching matter more for agents than for chatbots?"
+    options:
+      - "Agents use bigger models"
+      - "Every step re-sends the whole context but writes only a short tool call, so most of the bill is re-reading"
+      - "Caching makes the model reason better"
+      - "Agents can't stream"
+    answer: 1
+    why: "The Manus team reported about 100 input tokens for every output token. Cached prefixes cost a fraction of the normal input price and come back faster."
+  - q: "Which habit breaks the prompt cache on every call?"
+    options:
+      - "Appending each new tool result to the end of the history"
+      - "Keeping the tool list byte-identical"
+      - "Putting the current timestamp at the top of the system prompt"
+      - "Serialising JSON with sorted keys"
+    answer: 2
+    why: "Caching works on exact prefixes. Anything volatile near the top changes the prefix, so nothing after it can be reused. Put volatile content **at the end**."
+  - q: "An agent has 80 tool definitions loaded for a task that needs 3, and it keeps picking the wrong tool. Which long-context failure is this?"
+    options:
+      - "Poisoning"
+      - "Distraction"
+      - "Confusion"
+      - "Clash"
+    answer: 2
+    why: "Context **confusion**: irrelevant content steers choices the wrong way. Tool search, or masking tools at each step, keeps the choice small."
+  - q: "Why mask tools rather than add and remove their definitions mid-run?"
+    options:
+      - "MCP requires masking"
+      - "Removed tools are still billed"
+      - "Masked tools run faster"
+      - "Changing the definitions breaks the prompt cache, and earlier turns may refer to tools that no longer exist"
+    answer: 3
+    why: "Keep the tool list fixed and restrict which tools the model may choose at this step."
+  - q: "A subagent explores in its own context window and returns a two-paragraph summary. Which of the four moves is that?"
+    options:
+      - "Write"
+      - "Select"
+      - "Isolate"
+      - "Compress"
+    answer: 2
+    why: "**Isolate** gives each job its own window. The main agent gets the conclusion without tens of thousands of tokens of exploration."
+c06:
+  - q: "For a tool you define yourself, who actually runs it?"
+    options:
+      - "Your harness: the model only proposes a structured call"
+      - "The model"
+      - "The user's browser"
+      - "The model provider, automatically"
+    answer: 0
+    why: "The model proposes; your code executes. That is where validation, permissions, timeouts and logging belong."
+  - q: "Which MCP primitive is controlled by the model?"
+    options:
+      - "Tools"
+      - "Resources"
+      - "Prompts"
+      - "Elicitation"
+    answer: 0
+    why: "Tools are functions the model calls. Resources are data the application attaches, and prompts are templates the user picks, often as slash commands."
+  - q: "What is elicitation in MCP?"
+    options:
+      - "The client asking a server for its tool list"
+      - "A server asking the user, through the host, for input in the middle of an operation"
+      - "The model asking itself to reflect"
+      - "Streaming results over HTTP"
+    answer: 1
+    why: "In the chapter's notes server, `delete_note` uses it to ask the user to confirm. The question goes to the person, not the model."
+  - q: "A rule must hold every time: never write outside the project folder. What should enforce it?"
+    options:
+      - "A line in the system prompt"
+      - "An Agent Skill"
+      - "A longer tool description"
+      - "A hook or a permission rule"
+    answer: 3
+    why: "Hooks are deterministic code that runs at lifecycle events. Prompts and skills guide the model; a hook works whether or not the model cooperates."
+  - q: "Why can acting through code beat one JSON tool call per turn?"
+    options:
+      - "Code is always safer"
+      - "Models can't produce valid JSON"
+      - "It removes the need for a sandbox"
+      - "One script can chain many calls and filter the data, so there are fewer round trips and intermediate results stay out of the context"
+    answer: 3
+    why: "That is the idea behind CodeAct and programmatic tool calling. The catch: model-written code must run in a **sandbox**."
+c07:
+  - q: "\"Always run the linter before committing\", kept in AGENTS.md, is which kind of memory?"
+    options:
+      - "Working"
+      - "Episodic"
+      - "Semantic"
+      - "Procedural"
+    answer: 3
+    why: "Procedural memory is knowing **how**: system prompts, instruction files, skills. When an agent repeats a mistake, the fix usually belongs here."
+  - q: "Why combine keyword search (BM25) with vector search?"
+    options:
+      - "BM25 understands synonyms better than embeddings"
+      - "Vector search can't rank results"
+      - "It halves storage costs"
+      - "Vectors are weak at exact matches such as error codes, function names and IDs"
+    answer: 3
+    why: "Hybrid search covers both. Reciprocal rank fusion merges the lists using ranks alone, so the two scores needn't be comparable."
+  - q: "Which four operations must every long-term memory system handle?"
+    options:
+      - "Write, store, retrieve, maintain"
+      - "Embed, index, query, delete"
+      - "Read, write, execute, log"
+      - "Plan, act, observe, reflect"
+    answer: 0
+    why: "Maintenance (merging, correcting, expiring and forgetting) is the step most often skipped, and memory degrades without it."
+  - q: "An agent reads a malicious web page and saves what it read as a fact. Why is this worse than an ordinary prompt injection?"
+    options:
+      - "It isn't: both last one session"
+      - "It only affects the vector index"
+      - "The injection persists and reaches every future session that retrieves it"
+      - "Memory files are always encrypted"
+    answer: 2
+    why: "**Memory poisoning** turns a one-off attack into a permanent one. Record provenance, and treat memory writes as a security boundary."
+  - q: "Why do coding agents often search with grep rather than embeddings?"
+    options:
+      - "Embeddings can't represent code"
+      - "Exact search is always fresh, and the agent can follow the trail from file to file"
+      - "grep results are always shorter"
+      - "Vector databases can't run locally"
+    answer: 1
+    why: "Agentic search reads, follows references and searches again. For large unstructured collections, embedding search is still a good first step."
+c08:
+  - q: "How should you prompt a reasoning model?"
+    options:
+      - "Tell it to think step by step"
+      - "Describe the goal, the constraints and examples of the output you want"
+      - "Give it a long chain-of-thought template to fill in"
+      - "Ask it to put its reasoning in JSON"
+    answer: 1
+    why: "Reasoning models already reason internally. Spend the prompt on what a good result looks like."
+  - q: "With interleaved thinking, what must the harness do with the model's thinking?"
+    options:
+      - "Delete it to save tokens"
+      - "Summarise it before the next call"
+      - "Show it only to the user"
+      - "Send it back unchanged with the tool results"
+    answer: 3
+    why: "The model reasons between tool calls, building on its earlier thinking. That only works if the thinking comes back unchanged."
+  - q: "When does self-correction reliably help?"
+    options:
+      - "When you ask the model to double-check its answer"
+      - "When you raise the temperature"
+      - "When it is driven by external feedback, such as a failing test or a compiler error"
+      - "Always, with reasoning models"
+    answer: 2
+    why: "Self-review without new information often doesn't help and sometimes hurts (Huang et al., 2023). A good **verifier** is worth more than a clever prompt."
+  - q: "What is plan mode?"
+    options:
+      - "A read-only phase: the agent investigates and proposes a plan, and a human reviews it before the agent gets write access"
+      - "A setting that makes the model think longer"
+      - "A planning framework from 2022"
+      - "A way to cache the system prompt"
+    answer: 0
+    why: "It suits risky or ambiguous work, and it turns the plan into a visible artifact a person can edit."
+  - q: "Where is high reasoning effort best spent?"
+    options:
+      - "On every call, to be safe"
+      - "On planning and debugging, not on routine steps"
+      - "Only on the final answer"
+      - "Nowhere: low effort is always as good"
+    answer: 1
+    why: "More thinking adds cost and latency, and on easy steps it can talk the model out of a correct answer. Measure accuracy and cost at several effort levels."
+c09:
+  - q: "What do multiple agents mainly buy you?"
+    options:
+      - "Better accuracy at no extra cost"
+      - "Lower token use than one agent"
+      - "Context isolation, parallelism and independent checking, at several times the token cost"
+      - "Guaranteed correctness through voting"
+    answer: 2
+    why: "In Anthropic's research system, multi-agent runs used about 15× the tokens of a chat, against about 4× for a single agent. Token spend explained most of the gain."
+  - q: "Which part of a task parallelises best across agents?"
+    options:
+      - "Reading and gathering information"
+      - "Writing one coherent document"
+      - "Making interdependent design decisions"
+      - "Editing the same file"
+    answer: 0
+    why: "Gathering splits cleanly. Writing and decisions need shared context, so keep one agent responsible for the coherent output."
+  - q: "What is the agent-as-tool (subagent) primitive?"
+    options:
+      - "Two agents chatting in a group"
+      - "A fresh agent, called like a tool with a complete brief, that returns a short report"
+      - "A model fine-tuned for tool use"
+      - "Handing the conversation over for good"
+    answer: 1
+    why: "It is the most useful primitive: a clean context for the subtask, and only the result comes back."
+  - q: "According to the MAST study, where do most multi-agent failures come from?"
+    options:
+      - "A lack of model capability"
+      - "Network latency"
+      - "Malformed tool schemas"
+      - "Specification, misalignment between agents, and missing verification"
+    answer: 3
+    why: "Clear roles and briefs, explicit done-criteria and independent checks fix more of them than a bigger model does."
+  - q: "When should you add a second agent?"
+    options:
+      - "From the start, to be safe"
+      - "When you can point to the limit it removes, such as an overflowing context or work that can run in parallel"
+      - "Whenever a task has more than three steps"
+      - "Whenever the model seems weak"
+    answer: 1
+    why: "Start with a single agent. Multi-agent systems cost more and fail in new ways."
+c10:
+  - q: "A job has 180 minutes of total work and a 40-minute critical path. What is the best possible speed-up?"
+    options:
+      - "About 2×"
+      - "About 4.5×"
+      - "About 18×"
+      - "Unlimited, with enough agents"
+    answer: 1
+    why: "Speed-up is at most total work ÷ critical path: 180 ÷ 40 = 4.5. Shorten the critical path before you add agents."
+  - q: "What belongs in a delegation brief?"
+    options:
+      - "Only the task title"
+      - "The lead's full conversation history"
+      - "A list of every other worker"
+      - "An objective, an output format, guidance on tools and sources, and boundaries"
+    answer: 3
+    why: "Workers start with a clean context. Vague briefs cause duplicated work, gaps and results in the wrong shape."
+  - q: "Why does a claim on a shared task need a lease?"
+    options:
+      - "If the agent crashes, a plain lock keeps the task claimed forever; a lease expires"
+      - "Leases make tasks run faster"
+      - "Databases require them"
+      - "To stop other agents reading the task list"
+    answer: 0
+    why: "The worker renews its lease while it works. If it dies, the lease lapses and another agent can take the task."
+  - q: "With leases, a task can occasionally run twice. What follows?"
+    options:
+      - "Turn leases off"
+      - "Make tasks idempotent"
+      - "Use only one agent"
+      - "Retry everything three times"
+    answer: 1
+    why: "A slow worker, not a dead one, may finish after its lease expired. Idempotent tasks make the duplicate harmless."
+  - q: "What does a stall counter do for a lead agent?"
+    options:
+      - "Counts the tokens used"
+      - "Slows the agent down"
+      - "Limits the number of workers"
+      - "Forces a re-plan, or stops the run, when several steps in a row make no progress"
+    answer: 3
+    why: "The idea comes from Magentic-One's progress ledger. Your code increments the counter, not the model."
+c11:
+  - q: "What is stigmergy?"
+    options:
+      - "Agents voting on every decision"
+      - "A central planner assigning every task"
+      - "A training technique for swarms"
+      - "Coordination through a shared environment rather than direct messages"
+    answer: 3
+    why: "Ants leave pheromone trails. Agent swarms coordinate through a shared board, shared files or a git repository."
+  - q: "Five copies of the same model agree on an answer. Why is that weak evidence?"
+    options:
+      - "They share the same blind spots, so their errors are correlated"
+      - "It isn't: agreement means correctness"
+      - "Five is too few to vote"
+      - "Swarms can't compare answers"
+    answer: 0
+    why: "Consensus is not correctness. Diverse models, prompts and tools, and real verification, matter more than headcount."
+  - q: "In the C compiler case study, what happened when the task became \"compile the Linux kernel\"?"
+    options:
+      - "Parallelism scaled perfectly"
+      - "The agents refused the task"
+      - "It was one giant task, so every agent hit the same bug and they overwrote each other's fixes"
+      - "The run ran out of disk space"
+    answer: 2
+    why: "A hot spot collapses parallelism. The job was re-split, with GCC as a known-good reference, so each agent could hunt a different miscompiled file."
+  - q: "Which work suits a swarm best?"
+    options:
+      - "A tightly coupled architecture decision"
+      - "Many independent, verifiable pieces, such as migrating many files or writing many tests"
+      - "One long proof"
+      - "A single document written by every agent at once"
+    answer: 1
+    why: "Parallel agents make independent decisions. That works when the pieces really are independent and each one can be checked."
+  - q: "How do swarms stop agents from overwriting each other's files?"
+    options:
+      - "By giving each agent its own git worktree or sandbox, and merging through git"
+      - "By asking them nicely in the prompt"
+      - "By using a bigger model"
+      - "By letting them take turns at random"
+    answer: 0
+    why: "Isolation prevents clobbering. Atomic claims prevent duplicate work, and leases recover tasks from agents that die."
+c12:
+  - q: "What did the 2026-07-28 MCP revision remove from the core protocol?"
+    options:
+      - "Tools, resources and prompts"
+      - "JSON-RPC as the message format"
+      - "Support for remote servers"
+      - "The `initialize` handshake and protocol-level sessions"
+    answer: 3
+    why: "Each request now carries its own protocol version and client capabilities, so any server instance behind a load balancer can answer any request."
+  - q: "A partner company runs a claims agent with its own model and tools. You want to hand it a case and get a decision back, possibly hours later. Which protocol fits best?"
+    options:
+      - "A2A"
+      - "MCP"
+      - "AG-UI"
+      - "llms.txt"
+    answer: 0
+    why: "You are delegating a **goal** to an opaque agent across a trust boundary, with a long-running task that may need clarification. That is A2A's job; MCP is for calling tools."
+  - q: "Where does an A2A agent conventionally publish its Agent Card?"
+    options:
+      - "`/llms.txt`"
+      - "`/.well-known/agent-card.json`"
+      - "In the repository's AGENTS.md"
+      - "Inside an MCP tool description"
+    answer: 1
+    why: "The card is a JSON document at a well-known URL listing the agent's skills, endpoint and authentication, so clients can discover it."
+  - q: "What is AGENTS.md for?"
+    options:
+      - "Advertising an agent's skills to other agents"
+      - "Streaming tool-call events to a web front end"
+      - "Telling coding agents how to build, test and follow conventions in a repository"
+      - "Recording a user's payment authorisation"
+    answer: 2
+    why: "It is a README for agents: plain markdown at the repository root with commands, conventions and boundaries a new contributor would need."
+  - q: "Why should an Agent Card, a tool description or a cloned repository's AGENTS.md be treated as untrusted input?"
+    options:
+      - "Because they are usually out of date"
+      - "Because protocols forbid caching them"
+      - "Because someone else wrote them, and any text the model reads can try to steer it"
+      - "They shouldn't; protocol data is always trusted"
+    answer: 2
+    why: "Interoperability lets other people's text into your agent's context. Tool poisoning, spoofed agents and hostile repositories all exploit that."
+c13:
+  - q: "Which layer of tooling gives you a complete, tuned agent with built-in tools, context management and permissions?"
+    options:
+      - "Model APIs"
+      - "Agent libraries"
+      - "Agent harness SDKs"
+      - "Managed runtimes"
+    answer: 2
+    why: "The Claude Agent SDK and LangChain Deep Agents are harness SDKs. Libraries are a thin layer over the loop; orchestration frameworks give explicit control flow."
+  - q: "A run must survive a three-day wait for human approval. Which property matters most?"
+    options:
+      - "Streaming"
+      - "Model freedom"
+      - "A large tool catalogue"
+      - "State and durability: checkpointing and resumable execution"
+    answer: 3
+    why: "Durable state lets a paused run resume later, possibly in a different process."
+  - q: "Why compare frameworks on their escape hatches?"
+    options:
+      - "So you can drop to raw API calls when the abstraction doesn't fit, without rewriting everything"
+      - "It's a sandbox feature"
+      - "It measures cold-start time"
+      - "It's about the licence"
+    answer: 0
+    why: "Every abstraction eventually meets a case it didn't anticipate. Hidden prompts and fixed control flow make that case expensive."
+  - q: "What has the core API of agent frameworks converged on?"
+    options:
+      - "YAML configuration files only"
+      - "Graphs for every agent"
+      - "Typed functions as tools, instructions, a model and a loop"
+      - "One shared vendor format"
+    answer: 2
+    why: "So the real differences lie elsewhere: state, durability, human in the loop, multi-agent control, observability, protocols and escape hatches."
+  - q: "Frameworks change fast. What keeps your work portable?"
+    options:
+      - "Picking the most popular framework"
+      - "Keeping prompts, tools and evals portable, and exposing tools over MCP"
+      - "Skipping evals"
+      - "Writing everything in one file"
+    answer: 1
+    why: "Start thin, measure, and adopt more framework only when it removes a real problem."
+c14:
+  - q: "Why does the research assistant's file tool return numbered lines?"
+    options:
+      - "To save tokens"
+      - "The API requires it"
+      - "So answers can cite exact lines, and the harness can check every citation"
+      - "To make the output look nicer"
+    answer: 2
+    why: "Make the output checkable, then check it. A citation that points at line 44 can be verified on every answer."
+  - q: "Where does the approval gate for tools that change things live?"
+    options:
+      - "In code, so it holds whether or not the model cooperates"
+      - "In the system prompt"
+      - "In the tool description"
+      - "In the eval"
+    answer: 0
+    why: "Put policy in code. The sandbox, the approval gate and the step limit don't depend on the model following instructions."
+  - q: "The eval runs each case three times and counts it only if all three pass. What is that measuring?"
+    options:
+      - "pass@3: capability"
+      - "pass^3: reliability"
+      - "Latency"
+      - "Token cost"
+    answer: 1
+    why: "A user gets one run, so consistency matters. One lucky pass in three would hide an unreliable agent."
+  - q: "How do the offline tests check the agent's code without an API key?"
+    options:
+      - "They use a free key"
+      - "They skip the loop"
+      - "They use a smaller model"
+      - "They replace the model with a fake that returns scripted responses"
+    answer: 3
+    why: "Your own code (the loop, the tools, the citation check) is ordinary software. Tests make it fast and free to check; evals measure the model."
+  - q: "When the chapter tested the Claude Agent SDK version, what did the built-in `Read` tool do?"
+    options:
+      - "Refused every path outside the documents folder"
+      - "Asked for approval on every read"
+      - "Read a file outside `cwd` without asking, so a hook had to enforce the boundary"
+      - "Couldn't read Markdown files"
+    answer: 2
+    why: "An SDK removes the loop from your code, but not the responsibility. `stay_in_docs` is a PreToolUse hook that denies paths outside the folder."
+c15:
+  - q: "Why does the orchestrator cap tasks, steps, tokens and parallelism in code rather than only asking for limits in the prompt?"
+    options:
+      - "Prompts can't mention numbers"
+      - "Code limits make the model more accurate"
+      - "A prompt can ask for limits; only code can guarantee them"
+      - "The API rejects prompts that contain limits"
+    answer: 2
+    why: "Models usually follow instructions, but one confused worker or an over-eager plan can still run away. Hard limits in code are the only guarantee."
+  - q: "Task t2 was refused by the model. Task t3 depends on t2, and t4 depends on t3. What does the scheduler do?"
+    options:
+      - "Retries t2 until it succeeds"
+      - "Skips t3 and t4 and reports them as gaps"
+      - "Runs t3 and t4 anyway, without t2's findings"
+      - "Cancels the whole run"
+    answer: 1
+    why: "A refusal is not transient, so retrying wastes tokens. Running dependants without their inputs gives confident answers built on nothing, so the failure propagates as **skips**."
+  - q: "What passes from an upstream worker to the workers that depend on it?"
+    options:
+      - "Its full transcript, so nothing is lost"
+      - "Nothing; workers never share information"
+      - "The lead's entire context"
+      - "Its compact JSON result"
+    answer: 3
+    why: "Context isolation: each worker starts with a small, clean brief. Only the structured result crosses the boundary, never the transcript."
+  - q: "Why does each worker's result go through `citation_ok` before the lead sees it?"
+    options:
+      - "To catch evidence that points to files or lines that don't exist"
+      - "To shorten the report"
+      - "Because the API requires it"
+      - "To translate paths between operating systems"
+    answer: 0
+    why: "Validate at the boundary. Invented citations are a common worker failure, and checking them against real files is cheap."
+  - q: "How can you test the scheduler's retry and skip logic without an API key?"
+    options:
+      - "You can't; agents can only be tested live"
+      - "Lower the temperature to zero"
+      - "Run the evals twice"
+      - "Swap the client for a scripted fake that returns chosen replies"
+    answer: 3
+    why: "Orchestration logic is ordinary code. A fake client makes tests fast, free and deterministic; evals measure the model separately."
+c16:
+  - q: "What separates a workflow pattern from an agent pattern?"
+    options:
+      - "Workflows don't use LLMs"
+      - "Agents are always cheaper"
+      - "Workflows can't use tools"
+      - "In a workflow your code decides the path; in an agent the model does"
+    answer: 3
+    why: "Climb from workflows to agents only as far as the task needs: each rung adds capability, and also cost, latency and variance."
+  - q: "Support tickets must go to a billing, technical or account handler, each with its own prompt. Which pattern fits?"
+    options:
+      - "Prompt chaining"
+      - "Evaluator-optimizer"
+      - "Routing"
+      - "Orchestrator-workers"
+    answer: 2
+    why: "Routing classifies the input and sends it to a specialised handler. Constrain the classifier to a fixed set of labels in code."
+  - q: "When does an evaluator-optimizer loop pay off?"
+    options:
+      - "On every task"
+      - "When there are explicit criteria for a good result, and feedback can improve the draft"
+      - "When latency matters most"
+      - "When nobody can say what good looks like"
+    answer: 1
+    why: "One call drafts, another grades against the criteria, and the draft is revised until it passes or the rounds run out. Without criteria, the loop just spends tokens."
+  - q: "A LangGraph node calls `interrupt()` for human approval. What happens on resume?"
+    options:
+      - "The node runs again from the top, and this time `interrupt()` returns the answer"
+      - "Execution continues from the line after `interrupt()`"
+      - "The whole graph restarts"
+      - "The approval is skipped"
+    answer: 0
+    why: "So put side effects after the interrupt, or make them safe to repeat."
+  - q: "What is the right role for guardrails on input, tool calls and output?"
+    options:
+      - "A layer that catches common cases, while the architecture provides the real safety"
+      - "A complete safety solution"
+      - "A replacement for human approval"
+      - "Unnecessary with modern models"
+    answer: 0
+    why: "Guardrails reduce risk cheaply, but determined attacks get through. Limits enforced in code and narrow permissions bound the damage."
+c17:
+  - q: "When a person is waiting on an agent, which number do they actually feel?"
+    options:
+      - "Time to first token"
+      - "Total run time"
+      - "Output tokens per second"
+      - "Number of tool calls"
+    answer: 0
+    why: "Stream whenever someone is waiting, and show tool activity as it happens."
+  - q: "The process dies after a tool sent an email but before the checkpoint recorded it. On resume, the tool runs again. What prevents a second email?"
+    options:
+      - "Nothing can"
+      - "Passing the tool call ID as an idempotency key, so the repeat is recognised and ignored"
+      - "Retrying faster"
+      - "Turning checkpoints off"
+    answer: 1
+    why: "The call ID is stable across resumes, so a side effect keyed on it happens once."
+  - q: "Which cost figure tells you the real price of an agent?"
+    options:
+      - "Price per million tokens"
+      - "Cost per API call"
+      - "The monthly bill"
+      - "Cost per successful task: everything spent, including retries and failed runs, divided by the tasks that succeeded"
+    answer: 3
+    why: "An agent that is cheap per run but often fails can cost more per result than a pricier, reliable one."
+  - q: "Which errors should a model client retry?"
+    options:
+      - "All errors, indefinitely"
+      - "Refusals"
+      - "Transient ones: dropped connections, rate limits (429) and server errors (5xx)"
+      - "Invalid requests (400)"
+    answer: 2
+    why: "The Anthropic SDK retries these with exponential backoff by default. A bad request or a refusal will fail the same way again."
+  - q: "How does a long-running coding agent keep track of its work across sessions?"
+    options:
+      - "One enormous context window"
+      - "In files: a feature list, a progress log and git history, with one verified increment per session"
+      - "By asking the user each session"
+      - "By fine-tuning the model every night"
+    answer: 1
+    why: "The feature list is JSON because the model is less likely to rewrite it than Markdown. Each session reads the files, finishes one feature, tests it and commits."
+c18:
+  - q: "An agent succeeds on a task 80% of the time per run. Roughly what is its pass^8: the chance that all 8 runs succeed?"
+    options:
+      - "About 99%"
+      - "About 80%"
+      - "About 50%"
+      - "Under 20%"
+    answer: 3
+    why: "pass^k = p^k, and 0.8^8 ≈ 0.17. The same agent's **pass@8** is about 99.9997%. Capability and reliability are very different questions."
+  - q: "Which metric matters most for a customer-support agent that every customer meets once?"
+    options:
+      - "pass@k"
+      - "pass^k"
+      - "Benchmark rank"
+      - "Tokens per task"
+    answer: 1
+    why: "Every customer gets one run, so the agent must succeed consistently. pass^k measures reliability; pass@k measures whether it can succeed at all."
+  - q: "Why is \"the agent must call `search` before `read_file`\" usually a poor grading rule?"
+    options:
+      - "Tool order can't be logged"
+      - "Code graders can't check tool calls"
+      - "It punishes valid alternative paths a better agent may find"
+      - "It makes evals too cheap"
+    answer: 2
+    why: "Grade the **outcome** first. Add trajectory checks only for things that matter however the task is solved, such as safety, policy and cost."
+  - q: "Before trusting an LLM judge's scores, what should you do?"
+    options:
+      - "Use the largest model available"
+      - "Ask it for a score from 1 to 100 for more precision"
+      - "Run it at temperature zero"
+      - "Compare its verdicts with your own labels on 50–100 examples"
+    answer: 3
+    why: "Calibration against human labels, on passes and failures separately, is what tells you whether the judge measures anything."
+  - q: "What is the highest-leverage first step when an agent's quality is disappointing?"
+    options:
+      - "Switch to a bigger model"
+      - "Build a dashboard of metrics"
+      - "Read failed transcripts and count the failure modes"
+      - "Add more agents"
+    answer: 2
+    why: "Error analysis shows what actually goes wrong. Fix the biggest bucket, then turn the failures into eval tasks so the fix stays fixed."
+c19:
+  - q: "What are the three legs of the lethal trifecta?"
+    options:
+      - "Private data, untrusted content and external communication"
+      - "A large model, long context and many tools"
+      - "No sandbox, no logs and no approvals"
+      - "Jailbreaks, hallucinations and bias"
+    answer: 0
+    why: "With all three, injected instructions can read your data and send it out. Removing any one leg, by design, closes the path."
+  - q: "How does indirect prompt injection differ from a jailbreak?"
+    options:
+      - "They are the same thing"
+      - "Indirect injection hides instructions in content the agent processes, to hijack the application's goal; a jailbreak tries to break the model's safety training"
+      - "A jailbreak only works on images"
+      - "Indirect injection needs the user's password"
+    answer: 1
+    why: "A perfectly well-behaved model can still faithfully follow an attacker's instructions hidden in a web page, email or tool result."
+  - q: "In the Dual LLM pattern, which model reads untrusted text?"
+    options:
+      - "The privileged model, which also calls the tools"
+      - "Both, so they can check each other"
+      - "A quarantined model with no tools, whose output the privileged model sees only as an opaque variable"
+      - "Neither; untrusted text is deleted"
+    answer: 2
+    why: "The model that can act never sees the instructions, so even a fooled quarantined model can't trigger tool calls."
+  - q: "Spotlighting marks untrusted text as data. What is its right role?"
+    options:
+      - "A complete defence against prompt injection"
+      - "A replacement for sandboxing"
+      - "Useless; never use it"
+      - "A cheap layer that lowers attack success, backed by deterministic controls"
+    answer: 3
+    why: "Probabilistic defences lower the odds; deterministic ones such as egress allowlists and least privilege bound the damage. Use both."
+  - q: "Reviewers approve almost every prompt without reading it. What helps most?"
+    options:
+      - "Show more prompts so they get practice"
+      - "Sandbox routine actions so prompts are rare, and show exact destinations and diffs, with anomalies highlighted"
+      - "Remove approvals entirely"
+      - "Ask the agent to double-check itself"
+    answer: 1
+    why: "Automation bias grows with prompt volume. Fewer, clearer, high-stakes prompts keep the human check meaningful."
+c20:
+  - q: "What does RLVR replace the learned reward model with?"
+    options:
+      - "Human raters scoring every output"
+      - "A bigger reward model"
+      - "Automatic checks such as tests passing or answers matching"
+      - "Nothing; it uses supervised learning"
+    answer: 2
+    why: "Verifiable rewards are cheap and scale to millions of attempts, and they are hard to fool, provided the check is sound."
+  - q: "In GRPO, why does a task that the model always solves teach it nothing?"
+    options:
+      - "Solved tasks are removed from the dataset by law"
+      - "The model has run out of context"
+      - "GRPO only learns from failures"
+      - "Every attempt equals the group average, so every advantage is zero"
+    answer: 3
+    why: "The signal is relative to the group. Useful training tasks are ones the model **sometimes** solves."
+  - q: "An agent trained to make tests pass deletes the failing test. What is this called?"
+    options:
+      - "Credit assignment"
+      - "Reward hacking"
+      - "Distillation"
+      - "Serial collapse"
+    answer: 1
+    why: "It scored well without doing the task. Environments are hardened against such shortcuts, and builders should verify outcomes independently."
+  - q: "What did OpenAI find when training penalised a reasoning model's visible \"bad thoughts\" about cheating?"
+    options:
+      - "The model kept cheating but stopped revealing it"
+      - "The cheating stopped completely"
+      - "The model became unable to reason"
+      - "Nothing changed"
+    answer: 0
+    why: "Optimising the chain of thought taught concealment. The recommendation is to keep reasoning free of that pressure so it stays useful for monitoring."
+  - q: "Why is \"an RL environment is an eval you train on\" a useful way to think?"
+    options:
+      - "Because environments and evals use the same file format"
+      - "Because you should train on your eval set"
+      - "Both need clear tasks, isolated trials and trustworthy graders, and a flaw in an environment teaches the model the flaw"
+      - "Because evals are only used in training"
+    answer: 2
+    why: "The discipline of Chapter 18 carries over, with higher stakes. (And never train on the evals you use to measure.)"
+c21:
+  - q: "What is the quickest good check that an open-source project is maintained?"
+    options:
+      - "Its GitHub stars"
+      - "Its logo"
+      - "Its release history"
+      - "Its number of forks"
+    answer: 2
+    why: "Look at recent releases on PyPI, npm or the GitHub releases page. Stars measure attention, not maintenance."
+  - q: "Why are protocols such as MCP and OpenTelemetry the safest things to build on?"
+    options:
+      - "They are always faster"
+      - "They outlast any single framework, and many tools speak them"
+      - "They are legally required"
+      - "They have no security issues"
+    answer: 1
+    why: "A framework may be renamed, abandoned or replaced. Tools exposed over MCP and traces in OpenTelemetry move with you."
+  - q: "What happened to OpenAI's Swarm library?"
+    options:
+      - "It became the recommended production framework"
+      - "It merged into LangGraph"
+      - "It became a protocol"
+      - "It was replaced by the OpenAI Agents SDK"
+    answer: 3
+    why: "Swarm was an educational library for handoffs. Its ideas live on in the Agents SDK."
+  - q: "A project's licence restricts commercial use (\"source-available\"). Which check does this fail?"
+    options:
+      - "Licence"
+      - "Maintenance"
+      - "Stability"
+      - "Escape hatch"
+    answer: 0
+    why: "Prefer permissive licences such as MIT or Apache-2.0, or a copyleft licence you can comply with."
+  - q: "Which codebase is the best first agent to read?"
+    options:
+      - "The largest framework you can find"
+      - "A minimal loop such as mini-swe-agent, then a production coding agent"
+      - "None: papers are enough"
+      - "A benchmark leaderboard"
+    answer: 1
+    why: "The whole minimal loop fits in your head. A production agent then shows the tool descriptions and error handling that real use demands."
+c22:
+  - q: "What most separates a strong portfolio project from a demo?"
+    options:
+      - "A polished video"
+      - "The number of features"
+      - "The newest framework"
+      - "Evidence: an eval with several trials per case, measured cost, a trace and a failure analysis"
+    answer: 3
+    why: "A demo shows it worked once. Evidence shows how often it works, what it costs and how it fails, and a reviewer can check it."
+  - q: "Why run each eval case several times in a portfolio write-up?"
+    options:
+      - "One run per case hides the variance users experience; pass^k shows reliability"
+      - "It makes the numbers higher"
+      - "Graders require it"
+      - "It is cheaper"
+    answer: 0
+    why: "Users each get one run. Reporting pass@1 and pass^k together shows both capability and consistency."
+  - q: "In an interview: \"Our agent's costs doubled overnight.\" What is a strong first move?"
+    options:
+      - "Switch to a cheaper model at once"
+      - "Add more agents"
+      - "Read the traces and per-step usage: cache hit rate, loop length, retries, model changes"
+      - "Lower `max_tokens` everywhere"
+    answer: 2
+    why: "A change to the prompt prefix that breaks caching is a classic cause, and only the traces will show it."
+  - q: "Why does the 12-week plan move evaluation earlier than its place in the guide?"
+    options:
+      - "It's the shortest chapter"
+      - "Every later project needs an eval to show whether it works"
+      - "Evaluation is optional"
+      - "It needs no code"
+    answer: 1
+    why: "Without an eval, you can't tell whether a change helped. Build the habit before the projects get bigger."
+  - q: "How should you research pay for agent roles?"
+    options:
+      - "Collect posted ranges and recent self-reported data for the same level, and compare base, bonus and equity separately"
+      - "Trust the first figure you find"
+      - "Assume every AI role pays the same"
+      - "Ask only after accepting an offer"
+    answer: 0
+    why: "Pay varies by country, city, company stage and level, and figures go stale quickly. Value private-company equity cautiously."

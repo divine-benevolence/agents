@@ -6,7 +6,7 @@ In Chapter 4 you wrote an agent loop in about fifty lines. So why do frameworks 
 
 This chapter maps the 2026 landscape, shows the *same* agent in seven frameworks so you can compare them directly, and gives you criteria for choosing, including when to use none.
 
-## Four layers of tooling
+## Five layers of tooling
 
 "Agent framework" covers very different things. It helps to sort them into layers:
 
