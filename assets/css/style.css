@@ -72,6 +72,8 @@
   color-scheme: light;
 }
 
+[hidden] { display: none !important; }
+
 :root {
   --accent-subtle: color-mix(in srgb, var(--accent) var(--tint), transparent);
   --accent-glow:   color-mix(in srgb, var(--accent) 25%, transparent);

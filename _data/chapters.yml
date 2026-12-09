@@ -155,6 +155,7 @@ chapters:
     minutes: 14
     summary: "Outcome vs. trajectory evals, LLM judges, pass@k vs. pass^k, benchmarks."
     new: true
+    lab: "pass@k vs pass^k"
   - num: "19"
     slug: 19_safety_and_security
     title: "Safety & Security"
