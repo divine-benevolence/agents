@@ -1,6 +1,6 @@
 [← Back to Table of Contents](./README.md)
 
-# Chapter 18 — Evaluation
+# Chapter 18 — Evaluating Agents
 
 Every team building agents eventually hits the same wall. You change a prompt, swap a model or add a tool, and the agent *feels* better on the three examples you tried. Did it get better? Did something else break? Without evaluations you are steering by anecdote, and agents are especially good at producing convincing anecdotes.
 
