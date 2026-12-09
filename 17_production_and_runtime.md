@@ -330,6 +330,8 @@ Each piece answers a failure seen without it:
 
 The post is candid about the limits. Compaction alone was not enough. The browser tools could not see some things, such as browser-native alert dialogs. Whether one general agent or a team of specialists works better is still an open question. The pattern itself generalises beyond coding: keep the state of the work in files, make each session small and verifiable, and leave things clean for the next one.
 
+A cruder relative is the **Ralph loop**, which Geoffrey Huntley described in 2025: run a coding agent on the same prompt file in a shell loop, over and over. Each pass starts with a fresh context, reads the spec and the plan, does the next piece of work and exits. It spends tokens freely and works only when the tests and the spec are strong enough for the agent to check itself against, but it shows how far files plus fresh contexts can go.
+
 ## Sandboxes and permissions
 
 An agent that runs code or edits files needs a boundary that holds even when the model is wrong or has been manipulated ([Chapter 19](./19_safety_and_security.md)).

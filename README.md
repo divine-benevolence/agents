@@ -110,15 +110,17 @@ The examples read model names from environment variables, so they work with whic
 
 ## Reading paths
 
-**The whole guide.** Read the chapters in order. Each part builds on the one before.
+The same paths are on the site's homepage.
 
-**"I want to build something this week."** [1](./01_what_are_agents.md) → [4](./04_the_agent_loop.md) → [6](./06_tools_mcp_and_skills.md) → [14](./14_build_your_first_agent.md) → [16](./16_agentic_design_patterns.md) → [18](./18_evaluation.md)
+**I want to build something.** [1](./01_what_are_agents.md) → [4](./04_the_agent_loop.md) → [5](./05_context_engineering.md) → [6](./06_tools_mcp_and_skills.md) → [13](./13_agentic_frameworks.md) → [14](./14_build_your_first_agent.md): the shortest route from zero to a working, well-engineered agent.
 
-**"I want to understand multi-agent systems and swarms."** [4](./04_the_agent_loop.md) → [5](./05_context_engineering.md) → [9](./09_multi_agent_systems.md) → [10](./10_orchestration_engineering.md) → [11](./11_agent_swarms.md) → [12](./12_agent_interoperability.md) → [15](./15_build_a_multi_agent_orchestrator.md)
+**Multi-agent systems and swarms.** [4](./04_the_agent_loop.md) → [5](./05_context_engineering.md) → [9](./09_multi_agent_systems.md) → [10](./10_orchestration_engineering.md) → [11](./11_agent_swarms.md) → [12](./12_agent_interoperability.md) → [15](./15_build_a_multi_agent_orchestrator.md): subagents, topologies, orchestration engineering, swarms, A2A, and a hands-on orchestrator build.
 
-**"I'm taking an agent to production."** [5](./05_context_engineering.md) → [17](./17_production_and_runtime.md) → [18](./18_evaluation.md) → [19](./19_safety_and_security.md) → [16](./16_agentic_design_patterns.md)
+**Deep understanding.** Parts 1–3 in order (chapters 1–11), then [20](./20_training_agentic_models.md) on how agentic models are trained. Use the labs as you go.
 
-**"I'm preparing for interviews."** [22](./22_career_guide.md) first, for the roadmap and questions, then the chapters it points you to. Drill the glossary flashcards as you go.
+**Ship to production.** [5](./05_context_engineering.md) → [10](./10_orchestration_engineering.md) → [16](./16_agentic_design_patterns.md) → [17](./17_production_and_runtime.md) → [18](./18_evaluation.md) → [19](./19_safety_and_security.md): what separates demos from products.
+
+**Interview prep.** [3](./03_anatomy_of_an_agent.md) → [5](./05_context_engineering.md) → [9](./09_multi_agent_systems.md) → [16](./16_agentic_design_patterns.md) → [18](./18_evaluation.md) → [19](./19_safety_and_security.md) → [22](./22_career_guide.md), and drill the glossary flashcards as you go.
 
 ## Building the site locally
 

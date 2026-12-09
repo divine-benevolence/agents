@@ -31,6 +31,8 @@ Harm comes from three directions, and a good design covers all of them:
 </div>
 </div>
 
+Two classic security terms name what goes wrong. A **confused deputy** is a program with legitimate authority that is tricked into using it for someone else, such as an agent holding your GitHub token that follows instructions from a stranger's issue. **Excessive agency**, an entry in OWASP's Top 10 for LLM applications, is giving an agent more tools, permissions or autonomy than its task needs, so every mistake or attack does more damage. Most of this chapter is about avoiding both.
+
 ## Prompt injection: the defining vulnerability
 
 **Prompt injection** is text crafted to override an agent's instructions. It comes in two forms:
