@@ -70,7 +70,7 @@ The goal, then, is not *more* context but **the smallest set of high-signal toke
 
 Agents are expensive in a way chatbots are not. On every step the whole context goes back to the model, but the model writes only a short tool call. The Manus team reported an input-to-output ratio of about **100 : 1** for their agent. Most of an agent's bill is *re-reading*.
 
-**Prompt caching** is the fix. When consecutive calls share an identical prefix, the provider reuses the computation for that prefix (the *KV cache*) instead of recomputing it. Cached input tokens cost a fraction of normal input tokens (on Anthropic's API, cache reads are billed at about a tenth of the base input price) and come back faster. For a long-running agent, the **cache hit rate** is one of the most important numbers you can track.
+**Prompt caching** is the fix. When consecutive calls share an identical prefix, the provider reuses the computation for that prefix (the *KV cache*) instead of recomputing it. Cached input tokens cost a fraction of normal input tokens (on Anthropic's API, cache reads are billed at a tenth of the base input price or less, depending on the model) and come back faster. For a long-running agent, the **cache hit rate** is one of the most important numbers you can track.
 
 Caching works on exact prefixes, so it rewards discipline:
 
