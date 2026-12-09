@@ -119,7 +119,7 @@ class ContextPlayground extends HTMLElement {
     this.bar = h('div', { class: 'tokbar', role: 'img' });
     this.scale = h('div', { class: 'tokbar-scale' });
     this.legend = h('div', { class: 'tokbar-legend' });
-    this.metrics = h('div', { class: 'metrics' });
+    this.metrics = h('div', { class: 'metrics three' });
     this.advice = h('div', { class: 'note' });
 
     this.append(head, h('div', { class: 'lab-body' },

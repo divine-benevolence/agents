@@ -2,7 +2,7 @@
 // a dependency graph. Explore scaling limits, claim races and crash recovery.
 import { h, s, fmt, rng } from '../lib.js';
 
-const LAYERS = [1, 5, 3, 7, 4, 2, 1];
+const LAYERS = [2, 9, 6, 12, 6, 2, 1];
 const WORKER_COLORS = ['--accent', '--blue', '--purple', '--orange', '--pink', '--green', '--cyan', '--yellow'];
 
 function makeDag(seed = 7) {
@@ -20,7 +20,7 @@ function makeDag(seed = 7) {
         const pool = [...prev].sort(() => r() - 0.5);
         deps.push(...pool.slice(0, k));
       }
-      tasks.push({ id, layer: L, idx: i, deps, dur: 3 + Math.floor(r() * 6) });
+      tasks.push({ id, layer: L, idx: i, deps, dur: 3 + Math.floor(r() * 5) });
       ids.push(id++);
     }
     layerIds.push(ids);
@@ -72,7 +72,7 @@ function simulate(dag, opts, seed = 11, record = false) {
     if (st.every((x) => x.done)) break;
 
     // idle workers claim
-    const idle = ws.filter((w) => !w.task && !w.crashed && w.claimDelay <= 0);
+    const idle = ws.filter((w) => w.task === null && !w.crashed && w.claimDelay <= 0);
     const ready = readyList();
     if (locks) {
       for (const w of idle) {
@@ -130,8 +130,6 @@ function simulate(dag, opts, seed = 11, record = false) {
         }
       }
     }
-    // finished tasks free their other duplicate holders
-    for (const w of ws) if (w.task !== null && st[w.task].done && st[w.task].holders.length === 0) { /* keeps working on a done task = duplicate */ }
 
     if (progressed) idleSince = tick; else if (tick - idleSince > 30) break;
     tick++;
@@ -178,7 +176,7 @@ class SwarmSimulator extends HTMLElement {
 
     this.dagSvg = s('svg', { class: 'dag-svg', role: 'img', 'aria-label': 'Task dependency graph' });
     this.workersEl = h('div', { class: 'workers' });
-    this.metrics = h('div', { class: 'metrics' });
+    this.metrics = h('div', { class: 'metrics three' });
     this.note = h('div', { class: 'note' });
     this.scaleSvg = s('svg', { class: 'scale-svg', viewBox: '0 0 300 170', role: 'img', 'aria-label': 'Speed-up versus number of workers' });
     this.tickEl = h('span', { class: 'pill' });
@@ -201,7 +199,7 @@ class SwarmSimulator extends HTMLElement {
           h('div', { class: 'lab-section-title', style: { marginTop: '0.7rem' } }, 'Workers'),
           this.workersEl)),
       h('div', { class: 'lab-grid two', style: { marginTop: '0.9rem' } },
-        h('div', {}, h('div', { class: 'lab-section-title' }, 'Outcome'), this.metrics, h('div', { style: { marginTop: '0.6rem' } }, this.note)),
+        h('div', {}, h('div', { class: 'lab-section-title' }, 'Outcome of this run'), this.metrics, h('div', { style: { marginTop: '0.6rem' } }, this.note)),
         h('div', {}, h('div', { class: 'lab-section-title' }, 'Speed-up vs. swarm size (same settings)'), this.scaleSvg))),
       h('div', { class: 'lab-foot' }, 'One tick ≈ one agent step. The graph and crash timings are seeded, so runs are reproducible.'));
   }
@@ -231,20 +229,20 @@ class SwarmSimulator extends HTMLElement {
   paint() {
     const f = this.result.frames[Math.min(this.frameIdx, this.result.frames.length - 1)];
     const { tasks, crit } = this.dag;
-    const W = 640, H = 250, colW = W / (LAYERS.length + 0.2);
+    const W = 640, H = 300, colW = W / (LAYERS.length + 0.2);
     const pos = (t) => ({ x: colW * (t.layer + 0.6), y: (H / (LAYERS[t.layer] + 1)) * (t.idx + 1) });
     this.dagSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     this.dagSvg.innerHTML = '';
     for (const t of tasks) for (const d of t.deps) {
       const a = pos(tasks[d]), b = pos(t);
-      this.dagSvg.append(s('path', { class: 'dedge' + (crit.has(t.id) && crit.has(d) ? ' crit' : ''), d: `M${a.x + 11},${a.y} C${(a.x + b.x) / 2},${a.y} ${(a.x + b.x) / 2},${b.y} ${b.x - 11},${b.y}` }));
+      this.dagSvg.append(s('path', { class: 'dedge' + (crit.has(t.id) && crit.has(d) ? ' crit' : ''), d: `M${a.x + 9.5},${a.y} C${(a.x + b.x) / 2},${a.y} ${(a.x + b.x) / 2},${b.y} ${b.x - 9.5},${b.y}` }));
     }
     const fill = { blocked: 'var(--bg-elevated)', ready: 'var(--bg-surface)', running: 'color-mix(in srgb, var(--yellow) 45%, var(--bg-surface))', dup: 'color-mix(in srgb, var(--red) 45%, var(--bg-surface))', done: 'color-mix(in srgb, var(--green) 55%, var(--bg-surface))' };
     const stroke = { blocked: 'var(--border-strong)', ready: 'var(--accent)', running: 'var(--yellow)', dup: 'var(--red)', done: 'var(--green)' };
     for (const t of tasks) {
       const p = pos(t), x = f.st[t.id];
       this.dagSvg.append(s('g', { class: 'dnode' },
-        s('circle', { cx: p.x, cy: p.y, r: 11, style: `fill:${fill[x.status]};stroke:${stroke[x.status]}` }),
+        s('circle', { cx: p.x, cy: p.y, r: 9.5, style: `fill:${fill[x.status]};stroke:${stroke[x.status]}` }),
         s('text', { x: p.x, y: p.y }, String(t.id + 1)),
         s('title', {}, `Task ${t.id + 1} · ${t.dur} ticks · ${x.status}${t.deps.length ? ' · needs ' + t.deps.map((d) => d + 1).join(', ') : ''}`)));
     }
@@ -279,7 +277,7 @@ class SwarmSimulator extends HTMLElement {
     let msg;
     if (!r.finished) msg = ['bad', '<b>The swarm is stuck.</b> A worker crashed while holding a claim and, without leases, the task stays “in progress” forever. Every task that depends on it is blocked. Turn on <b>leases</b>.'];
     else if (r.dupTicks > 0) msg = ['bad', `<b>${r.dupTicks} ticks of duplicated work${r.conflicts ? ` and ${r.conflicts} conflicting results` : ''}.</b> Without atomic claims, workers reading the same board grab the same task. Real swarms see this as duplicate PRs and clobbered files.`];
-    else if (W > ceiling) msg = ['warn', `<b>Past the ceiling.</b> The critical path is ${d.critLen} ticks, so no swarm can beat a ${ceiling.toFixed(1)}× speed-up. Extra workers just sit idle (utilisation ${fmt.pct(r.utilization)}) while costing tokens.`];
+    else if (W >= Math.ceil(ceiling)) msg = ['warn', `<b>Past the ceiling.</b> The critical path is ${d.critLen} ticks, so no swarm can beat a ${ceiling.toFixed(1)}× speed-up. Extra workers just sit idle (utilisation ${fmt.pct(r.utilization)}) while costing tokens.`];
     else if (r.crashCount) msg = ['good', `<b>${r.crashCount} crash${r.crashCount > 1 ? 'es' : ''}, ${r.recovered} recovered.</b> Leases put abandoned tasks back on the board, so the swarm healed itself.`];
     else msg = ['good', `<b>Healthy swarm.</b> ${W} worker${W > 1 ? 's' : ''} self-organised around the board with no central scheduler. Try more workers to find where scaling stops.`];
     this.note.className = 'note ' + msg[0];
@@ -307,7 +305,7 @@ class SwarmSimulator extends HTMLElement {
     if (pts.length) this.scaleSvg.append(s('polyline', { class: 'real', points: pts.join(' ') }));
     const cur = this.scaling[this.opts.workers - 1];
     if (cur.finished) this.scaleSvg.append(s('circle', { class: 'cur', cx: x(this.opts.workers), cy: y(cur.speedup), r: 4.5 }));
-    this.scaleSvg.append(s('text', { x: x(3), y: y(Math.min(3, maxY)) - 6 }, 'ideal'));
+    this.scaleSvg.append(s('text', { x: x(6.3) - 6, y: y(6.3), 'text-anchor': 'end' }, 'ideal (linear)'));
   }
 }
 

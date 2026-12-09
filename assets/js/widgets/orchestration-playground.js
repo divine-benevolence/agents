@@ -2,16 +2,23 @@
 // topologies; compare wall-clock time, tokens, peak context and robustness.
 import { h, s, fmt, reducedMotion } from '../lib.js';
 
+// Illustrative cost model. Tokens counted are new input + output; re-reading a
+// context an agent already has is treated as free (prompt caching).
 const D = 40;          // seconds of agent work per research subtask
-const T = 35000;       // tokens a worker burns researching one subtask
-const SUM = 2000;      // tokens in a worker's condensed summary
+const T = 35000;       // new tokens (tool results + reasoning) to research one subtask
+const BOOT = 10000;    // every agent: system prompt + tool definitions
+const BRIEF = 1000;    // a delegation brief from a lead or manager
+const ORIENT = 14000;  // a fresh agent re-reading shared background the others already have
+const KEEP = 0.6;      // share of research still in context after old tool results are cleared
+const SUM = 2000;      // a worker's condensed summary
+const MSG = 1500;      // claims and peer messages per task in a team
 const PRICE = 4 / 1e6; // illustrative blended $/token
 
 const TOPOS = {
   single: {
     name: 'Single agent', short: 'Single',
     blurb: 'One agent with all the tools does every subtask in one growing context.',
-    pros: ['Simplest to build and debug', 'Full shared context: no hand-off loss', 'Cheapest for small tasks'],
+    pros: ['Simplest to build and debug', 'Full shared context: no hand-off loss', 'Fewest tokens: set-up is paid once'],
     cons: ['Strictly sequential: slow on broad tasks', 'Context grows with every subtask: rot, then overflow', 'One failure stalls everything'],
     use: 'Most tasks. Start here and only move on when you hit a real limit.',
   },
@@ -26,28 +33,28 @@ const TOPOS = {
     name: 'Orchestrator-workers', short: 'Orchestrator',
     blurb: 'A lead agent plans, fans out parallel workers with briefs, then synthesises.',
     pros: ['Parallel: wall-clock ≈ one subtask', 'Each worker has a clean, isolated context', 'Lead can retry or re-plan around failures'],
-    cons: ['Many more tokens in total', 'Lead is a bottleneck and single point of failure', 'Quality depends on the delegation briefs'],
+    cons: ['More tokens: every worker pays its own set-up', 'Lead is a bottleneck and single point of failure', 'Quality depends on the delegation briefs'],
     use: 'Broad, parallelisable work: research, audits, multi-file analysis.',
   },
   hierarchical: {
     name: 'Hierarchical', short: 'Hierarchy',
     blurb: 'A lead delegates to two managers, each running its own team of workers.',
     pros: ['Scales to very large tasks', 'Failures handled locally by managers'],
-    cons: ['Extra latency at every level', 'Telephone-game loss through two summaries', 'Most tokens of all'],
+    cons: ['Extra latency at every level', 'Telephone-game loss through two summaries', 'More tokens than a flat orchestrator'],
     use: 'Very large tasks that naturally split into sub-projects.',
   },
   swarm: {
     name: 'Handoff network (swarm)', short: 'Handoffs',
     blurb: 'No central planner: each agent does its part and hands the whole conversation to the next.',
     pros: ['Decentralised, easy to add specialists', 'Great for routing conversations to the right expert'],
-    cons: ['Sequential: no speed-up for research', 'Full conversation is passed along, so context grows', 'Hard to know who is in charge when things fail'],
+    cons: ['Sequential: no speed-up for research', 'Each hand-off re-reads the whole history at full price', 'Hard to know who is in charge when things fail'],
     use: 'Customer-facing conversations that move between specialists (triage → billing → refunds).',
   },
   debate: {
     name: 'Debate / jury', short: 'Debate',
     blurb: 'Three agents solve independently, debate for two rounds, and a judge decides.',
     pros: ['Independent attempts catch individual mistakes', 'Good for contested, judgement-heavy questions'],
-    cons: ['About 3× the work for one answer', 'Same-model agents share blind spots (correlated errors)'],
+    cons: ['Roughly double the tokens for one answer', 'Same-model agents share blind spots (correlated errors)'],
     use: 'High-stakes judgement calls where a second and third opinion are worth paying for.',
   },
   team: {
@@ -63,44 +70,47 @@ function build(topo, n, fail) {
   const iv = []; // {agent, start, end, label, kind, tokens}
   const agents = [];
   const edges = [];
-  let msgs = 0, peak = 0, notes = [];
+  let msgs = 0, peak = 0;
+  const notes = [];
   const add = (agent, start, dur, label, kind, tokens = 0) => { iv.push({ agent, start, end: start + dur, label, kind, tokens }); return start + dur; };
   const failIdx = Math.min(1, n - 1);
+  const WORKER = BOOT + BRIEF + ORIENT + T + SUM; // one fresh worker doing one subtask
+  const workerPeak = BOOT + BRIEF + ORIENT + KEEP * T;
 
   if (topo === 'single') {
     agents.push({ id: 'A', label: 'Agent' });
-    let t = 0, ctx = 6000, tok = 0;
+    let t = 0, ctx = BOOT;
     for (let i = 0; i < n; i++) {
-      tok += T + ctx * 0.5; // re-reads the growing context on each call
-      if (fail && i === failIdx) { t = add('A', t, D * 0.6, `t${i + 1} ✕`, 'fail', T * 0.6); notes.push('The agent hit an error mid-subtask and retried it, still sequential.'); }
-      t = add('A', t, D, `t${i + 1}`, 'work', T + ctx * 0.5);
-      ctx += T * 0.6;
-      peak = Math.max(peak, ctx);
+      if (fail && i === failIdx) { t = add('A', t, D * 0.6, `t${i + 1} ✕`, 'fail', T * 0.6); notes.push('The agent hit an error mid-subtask and retried it, still sequentially.'); }
+      t = add('A', t, D, `t${i + 1}`, 'work', T + (i === 0 ? BOOT : 0));
+      ctx += KEEP * T;
     }
-    add('A', t, 25 + n, 'write', 'synth', ctx + 4000);
-    if (peak > 200000) notes.push(`Peak context ${fmt.k(peak)} exceeds a 200k window: it needs compaction, and quality suffers from context rot.`);
+    add('A', t, 25 + n, 'write', 'synth', 5000);
+    peak = ctx + 5000;
+    if (peak > 200000) notes.push(`Peak context ${fmt.k(peak)} is past a 200k window: it needs compaction, and quality suffers from context rot well before that.`);
   }
 
   if (topo === 'pipeline') {
     const st = [['R', 'Researcher'], ['An', 'Analyst'], ['W', 'Writer'], ['E', 'Editor']];
     st.forEach(([id, label]) => agents.push({ id, label }));
     edges.push(['R', 'An'], ['An', 'W'], ['W', 'E']);
-    let t = 0, ctx = 5000;
+    let t = 0, ctx = BOOT;
     for (let i = 0; i < n; i++) {
       if (fail && i === failIdx) { t = add('R', t, D * 0.6, `t${i + 1} ✕`, 'fail', T * 0.6); notes.push('The Researcher stage failed and was retried. Every downstream stage waited.'); }
-      t = add('R', t, D * 0.85, `t${i + 1}`, 'work', T + ctx * 0.4);
-      ctx += T * 0.5;
+      t = add('R', t, D * 0.85, `t${i + 1}`, 'work', T + (i === 0 ? BOOT : 0));
+      ctx += KEEP * T;
     }
     peak = ctx;
-    t = add('An', t + 2, 30, 'analyse', 'synth', 18000);
-    t = add('W', t + 2, 30, 'draft', 'synth', 16000);
-    add('E', t + 2, 20, 'edit', 'synth', 12000);
+    const notesTok = n * 3000;
+    t = add('An', t + 2, 30, 'analyse', 'synth', BOOT + notesTok + 6000);
+    t = add('W', t + 2, 30, 'draft', 'synth', BOOT + 6000 + 8000);
+    add('E', t + 2, 20, 'edit', 'synth', BOOT + 8000 + 3000);
     msgs = 3;
   }
 
   if (topo === 'orchestrator') {
     agents.push({ id: 'L', label: 'Lead' });
-    let t = add('L', 0, 15, 'plan', 'plan', 8000);
+    let t = add('L', 0, 15, 'plan', 'plan', BOOT + 4000);
     let end = t;
     for (let i = 0; i < n; i++) {
       const id = 'W' + (i + 1);
@@ -108,26 +118,27 @@ function build(topo, n, fail) {
       edges.push(['L', id]);
       let wt = t + 1 + i * 0.4;
       if (fail && i === failIdx) {
-        wt = add(id, wt, D, 'timeout ✕', 'fail', T * 0.8);
+        wt = add(id, wt, D, 'timeout ✕', 'fail', BOOT + BRIEF + ORIENT + T * 0.8);
         wt = add(id, wt, 8, 'respawn', 'wait');
         notes.push('Worker 2 timed out. The lead noticed and respawned it, so the whole fan-in waited for this straggler.');
       }
-      wt = add(id, wt, D, `t${i + 1}`, 'work', T + 1000);
+      wt = add(id, wt, D, `t${i + 1}`, 'work', WORKER);
       end = Math.max(end, wt);
     }
-    add('L', end + 1, 25 + n, 'synthesise', 'synth', 8000 + n * SUM);
-    peak = Math.max(T * 0.6, 8000 + n * SUM);
+    add('L', end + 1, 25 + n, 'synthesise', 'synth', n * SUM + 5000);
+    peak = Math.max(workerPeak, BOOT + 4000 + n * SUM + 5000);
     msgs = 2 * n;
+    notes.push(`Each worker re-reads ~${fmt.k(ORIENT)} of shared background the lead already had. That duplication is where the extra tokens go.`);
   }
 
   if (topo === 'hierarchical') {
     agents.push({ id: 'L', label: 'Lead' }, { id: 'M1', label: 'Manager A' }, { id: 'M2', label: 'Manager B' });
     edges.push(['L', 'M1'], ['L', 'M2']);
-    let t = add('L', 0, 15, 'plan', 'plan', 8000);
+    const t = add('L', 0, 15, 'plan', 'plan', BOOT + 3000);
     const half = Math.ceil(n / 2);
-    let mEnd = { M1: 0, M2: 0 };
+    const mEnd = { M1: 0, M2: 0 };
     ['M1', 'M2'].forEach((m, mi) => {
-      const mt = add(m, t + 1, 10, 'plan', 'plan', 7000);
+      const mt = add(m, t + 1, 10, 'plan', 'plan', BOOT + BRIEF + 3000);
       let end = mt;
       const count = mi === 0 ? half : n - half;
       for (let j = 0; j < count; j++) {
@@ -136,35 +147,36 @@ function build(topo, n, fail) {
         agents.push({ id, label: `Worker ${idx + 1}` });
         edges.push([m, id]);
         let wt = mt + 1 + j * 0.4;
-        if (fail && idx === failIdx) { wt = add(id, wt, D * 0.6, 'error ✕', 'fail', T * 0.6); notes.push('A worker failed; its manager retried it locally without involving the lead.'); }
-        wt = add(id, wt, D, `t${idx + 1}`, 'work', T + 1000);
+        if (fail && idx === failIdx) { wt = add(id, wt, D * 0.6, 'error ✕', 'fail', BOOT + BRIEF + ORIENT + T * 0.6); notes.push('A worker failed; its manager retried it locally without involving the lead.'); }
+        wt = add(id, wt, D, `t${idx + 1}`, 'work', WORKER);
         end = Math.max(end, wt);
       }
-      mEnd[m] = add(m, end + 1, 15, 'summarise', 'synth', 6000 + count * SUM);
+      mEnd[m] = add(m, end + 1, 15, 'summarise', 'synth', count * SUM + 3000);
     });
-    add('L', Math.max(mEnd.M1, mEnd.M2) + 1, 25 + n, 'synthesise', 'synth', 8000 + 2 * 3000);
-    peak = Math.max(T * 0.6, 6000 + half * SUM);
+    add('L', Math.max(mEnd.M1, mEnd.M2) + 1, 25 + n, 'synthesise', 'synth', 2 * 3000 + 5000);
+    peak = Math.max(workerPeak, BOOT + BRIEF + 3000 + half * SUM + 3000);
     msgs = 2 * n + 4;
     notes.push('Detail passes through two summaries (worker → manager → lead): the telephone-game effect.');
   }
 
   if (topo === 'swarm') {
     agents.push({ id: 'Tr', label: 'Triage' });
-    let t = add('Tr', 0, 8, 'route', 'plan', 5000);
-    let ctx = 5000, prev = 'Tr';
+    let conv = 3000;
+    let t = add('Tr', 0, 8, 'route', 'plan', BOOT + conv);
+    let prev = 'Tr';
     for (let i = 0; i < n; i++) {
       const id = 'S' + (i + 1);
       agents.push({ id, label: `Specialist ${i + 1}` });
       edges.push([prev, id]);
-      if (fail && i === failIdx) { t = add(id, t + 2, D * 0.5, 'stuck ✕', 'fail', T * 0.5); t = add('Tr', t, 10, 're-route', 'plan', ctx); notes.push('A specialist got stuck. With no orchestrator, control went back to triage to re-route.'); }
-      t = add(id, t + 3, D, `t${i + 1}`, 'work', T + ctx * 0.6);
-      ctx += T * 0.4 + 3000;
+      if (fail && i === failIdx) { t = add(id, t + 2, D * 0.5, 'stuck ✕', 'fail', BOOT + conv + T * 0.5); t = add('Tr', t, 10, 're-route', 'plan', BOOT + conv); notes.push('A specialist got stuck. With no orchestrator, control went back to triage to re-route.'); }
+      t = add(id, t + 3, D, `t${i + 1}`, 'work', BOOT + conv + T);
+      peak = Math.max(peak, BOOT + conv + KEEP * T);
+      conv += 0.5 * T;
       prev = id;
     }
-    add(prev, t, 20, 'answer', 'synth', ctx);
-    peak = ctx;
+    add(prev, t, 20, 'answer', 'synth', 5000);
     msgs = n;
-    notes.push('Every handoff carries the whole conversation, so later agents start with a large context.');
+    notes.push('Every hand-off passes the whole conversation to an agent with a different system prompt, so it is re-read at full price: no cache hit.');
   }
 
   if (topo === 'debate') {
@@ -173,18 +185,18 @@ function build(topo, n, fail) {
     edges.push(['A', 'B'], ['B', 'C'], ['C', 'A'], ['A', 'J'], ['B', 'J'], ['C', 'J']);
     let end = 0;
     ['A', 'B', 'C'].forEach((id, k) => {
-      let t = 0, ctx = 5000;
+      let t = 0, ctx = BOOT;
       for (let i = 0; i < n; i++) {
         if (fail && k === 1 && i === failIdx) { t = add(id, t, D * 0.3, `t${i + 1} ✕`, 'fail', T * 0.3); }
-        t = add(id, t, D * 0.5, `t${i + 1}`, 'work', T * 0.5 + ctx * 0.3);
-        ctx += T * 0.3;
+        t = add(id, t, D * 0.5, `t${i + 1}`, 'work', T * 0.5 + (i === 0 ? BOOT : 0));
+        ctx += KEEP * T * 0.5;
       }
-      peak = Math.max(peak, ctx);
+      peak = Math.max(peak, ctx + 2 * 9000);
       end = Math.max(end, t);
     });
     let t = end;
-    for (let r = 1; r <= 2; r++) { ['A', 'B', 'C'].forEach((id) => add(id, t + 1, 10, `round ${r}`, 'synth', 12000)); t += 11; }
-    add('J', t + 1, 15, 'verdict', 'synth', 20000);
+    for (let r = 1; r <= 2; r++) { ['A', 'B', 'C'].forEach((id) => add(id, t + 1, 10, `round ${r}`, 'synth', 2 * 3000 + 3000)); t += 11; }
+    add('J', t + 1, 15, 'verdict', 'synth', BOOT + 3 * 3000 + 18000 + 3000);
     msgs = 12;
     if (fail) notes.push('Debater B failed one subtask and redid it; the debate waited for B.');
     notes.push('Three independent attempts reduce random mistakes, but agents on the same model tend to share blind spots.');
@@ -195,29 +207,36 @@ function build(topo, n, fail) {
     agents.push({ id: 'L', label: 'Lead' });
     for (let k = 0; k < K; k++) { agents.push({ id: 'T' + (k + 1), label: `Teammate ${k + 1}` }); edges.push(['L', 'T' + (k + 1)]); }
     for (let k = 0; k < K - 1; k++) edges.push(['T' + (k + 1), 'T' + (k + 2)]);
-    let t0 = add('L', 0, 12, 'task list', 'plan', 7000);
+    const t0 = add('L', 0, 12, 'task list', 'plan', BOOT + 4000);
     const free = Array.from({ length: K }, (_, k) => t0 + 1 + k * 0.5);
+    const ctx = Array(K).fill(0); // 0 = not started yet
     const queue = Array.from({ length: n }, (_, i) => i);
     let failed = false;
     while (queue.length) {
       const i = queue.shift();
       const k = free.indexOf(Math.min(...free));
       const id = 'T' + (k + 1);
+      const setup = ctx[k] ? 0 : BOOT + ORIENT; // a teammate orients once, then keeps its context
+      if (!ctx[k]) ctx[k] = BOOT + ORIENT;
       let t = free[k] + 2; // claim latency
       if (fail && i === failIdx && !failed) {
         failed = true;
-        t = add(id, t, D * 0.5, `t${i + 1} ✕`, 'fail', T * 0.5);
+        t = add(id, t, D * 0.5, `t${i + 1} ✕`, 'fail', setup + T * 0.5);
         t = add(id, t, 20, 'lease…', 'wait');
         notes.push('A teammate crashed mid-task. Its lease expired after 20s and the task went back on the board for someone to claim.');
         free[k] = t;
+        ctx[k] = 0; // crashed: a replacement starts fresh
         queue.push(i);
         continue;
       }
-      free[k] = add(id, t, D, `t${i + 1}`, 'work', T + 1500);
+      free[k] = add(id, t, D, `t${i + 1}`, 'work', setup + T + MSG);
+      ctx[k] += KEEP * T;
+      peak = Math.max(peak, ctx[k]);
       msgs += 2;
     }
-    add('L', Math.max(...free) + 1, 25 + n, 'synthesise', 'synth', 8000 + n * SUM);
-    peak = Math.max(T * 0.6, 8000 + n * SUM);
+    add('L', Math.max(...free) + 1, 25 + n, 'synthesise', 'synth', n * SUM + 5000);
+    peak = Math.max(peak, BOOT + 4000 + n * SUM + 5000);
+    notes.push('Teammates keep their context between tasks, so each one pays the set-up cost once, not once per task.');
   }
 
   const makespan = Math.max(...iv.map((x) => x.end));
@@ -277,7 +296,7 @@ class OrchestrationPlayground extends HTMLElement {
 
     this.svg = s('svg', { class: 'topo-svg', viewBox: '0 0 640 230', role: 'img' });
     this.gantt = h('div', { class: 'gantt' });
-    this.metrics = h('div', { class: 'metrics' });
+    this.metrics = h('div', { class: 'metrics three' });
     this.desc = h('div', {});
     this.table = h('div', { style: { overflowX: 'auto' } });
 
@@ -292,7 +311,7 @@ class OrchestrationPlayground extends HTMLElement {
         h('div', {}, h('div', { class: 'lab-section-title' }, 'Results'), this.metrics, h('div', { style: { marginTop: '0.6rem' } }, this.desc))),
       h('div', { style: { marginTop: '0.9rem' } }, h('div', { class: 'lab-section-title' }, 'Timeline: who is busy when'), this.gantt),
       h('div', { style: { marginTop: '0.9rem' } }, h('div', { class: 'lab-section-title' }, 'Compare all seven (click a row)'), this.table)),
-      h('div', { class: 'lab-foot' }, `Illustrative model: each subtask takes ${D}s and ~${fmt.k(T)} tokens of research; workers return ${fmt.k(SUM)}-token summaries. Real numbers vary, but the shapes don't.`));
+      h('div', { class: 'lab-foot' }, `Illustrative model: a subtask takes ${D}s and ~${fmt.k(T)} new tokens. Each agent pays ~${fmt.k(BOOT)} for its prompt and tools, and a fresh worker re-reads ~${fmt.k(ORIENT)} of background. Cached re-reads count as free. Real numbers vary; the shapes hold.`));
   }
 
   async run() {
