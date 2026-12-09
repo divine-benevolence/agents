@@ -53,7 +53,7 @@ In 2022 this was done with prompting and text parsing. Today it is built into th
 
 A coding agent fixes a failing test. Step through it and watch what goes into the context window on every call: the system prompt and tools, the task, each thought and tool call, and each tool result.
 
-<agent-loop-stepper></agent-loop-stepper>
+<agent-loop-stepper id="lab"></agent-loop-stepper>
 
 **Things to try**
 

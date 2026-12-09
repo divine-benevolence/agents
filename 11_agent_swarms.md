@@ -130,7 +130,7 @@ The interesting part is that the orchestration is **trained, not prompted**. Moo
 
 38 tasks with dependencies sit on a shared board. Workers claim any unblocked task, with no central scheduler. The orange path is the critical path, which sets a hard ceiling on speed-up.
 
-<swarm-simulator></swarm-simulator>
+<swarm-simulator id="lab"></swarm-simulator>
 
 Things to try:
 

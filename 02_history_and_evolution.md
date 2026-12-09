@@ -150,7 +150,7 @@ If you want to go to the sources, these shaped modern agents:
 | [Building Effective Agents](https://www.anthropic.com/engineering/building-effective-agents) | 2024 | Workflows vs. agents, and the case for simplicity |
 | [DeepSeek-R1](https://arxiv.org/abs/2501.12948) | 2025 | Reasoning emerging from RL with verifiable rewards |
 | [Why Do Multi-Agent LLM Systems Fail?](https://arxiv.org/abs/2503.13657) | 2025 | The MAST taxonomy of multi-agent failures |
-| [Measuring AI Ability to Complete Long Software Tasks](https://arxiv.org/abs/2503.14499) | 2025 | METR's time-horizon metric |
+| [Measuring AI Ability to Complete Long Tasks](https://arxiv.org/abs/2503.14499) | 2025 | METR's time-horizon metric |
 | [CaMeL](https://arxiv.org/abs/2503.18813) | 2025 | Defeating prompt injection by design |
 
 ## Key takeaways
