@@ -194,7 +194,7 @@ Run at least as many trials as your largest k, and preferably more: with *n* = *
 
 Set the success rate of one run and the number of runs per task. Each row is a task; each cell is a run. Watch the two curves split as k grows, then switch on varied difficulty to see how real suites behave.
 
-<eval-lab></eval-lab>
+<eval-lab id="lab"></eval-lab>
 
 **Things to try**
 

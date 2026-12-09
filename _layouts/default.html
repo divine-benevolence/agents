@@ -123,7 +123,10 @@
         </div>
         {%- endif %}
 
-        {{ content }}
+        {%- comment -%} README.md (the GitHub table of contents) is not built into the site,
+        so chapter links to it point at the homepage instead. {%- endcomment -%}
+        {%- assign toc_href = 'href="' | append: site.baseurl | append: '/" data-toc' %}
+        {{ content | replace: 'href="./README.md"', toc_href }}
 
         {%- if chapter %}
         <section class="chapter-end" aria-label="Chapter checkpoint">

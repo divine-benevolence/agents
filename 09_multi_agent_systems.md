@@ -188,7 +188,7 @@ Two more patterns appear in the literature. **Mixture-of-agents** (Wang et al., 
 
 The same research task, split into subtasks, runs through seven topologies. Each run shows a timeline per agent, total tokens, peak context per agent, and what happens when something fails. The cost model is illustrative, not a benchmark, but the *shape* of the trade-offs is real.
 
-<orchestration-playground></orchestration-playground>
+<orchestration-playground id="lab"></orchestration-playground>
 
 Things to try:
 

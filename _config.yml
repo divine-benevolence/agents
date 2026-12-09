@@ -29,6 +29,10 @@ relative_links:
   enabled: true
   collections: false
 
+# Serve chapters only as rendered pages, not also as raw .md copies.
+optional_front_matter:
+  remove_originals: true
+
 # README.md is the table of contents for readers browsing on GitHub;
 # the site has its own homepage (index.html).
 exclude:

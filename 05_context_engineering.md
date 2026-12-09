@@ -219,7 +219,7 @@ The right altitude is **specific enough to guide behaviour, general enough to le
 
 Change the task size and switch techniques on and off. Watch the window fill up, the cost add up, and the quality risk climb or fall.
 
-<context-playground></context-playground>
+<context-playground id="lab"></context-playground>
 
 Things to try:
 

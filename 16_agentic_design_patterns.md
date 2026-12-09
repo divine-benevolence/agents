@@ -422,7 +422,7 @@ Real systems combine several patterns:
 
 Answer six questions about your task. The picker scores nine architectures from a single call to a long-running harness and recommends the simplest one that fits, with its reasons, what to watch out for and a runner-up.
 
-<architecture-picker></architecture-picker>
+<architecture-picker id="lab"></architecture-picker>
 
 Things to try:
 

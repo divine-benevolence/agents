@@ -77,7 +77,7 @@ With all three, an injection can read your data and send it out. The robust fix 
 
 An email assistant summarises the inbox. One email contains hidden instructions to send invoices to an outside address. Toggle what the agent can do and which defences are in place, then replay the attack step by step.
 
-<trifecta-lab></trifecta-lab>
+<trifecta-lab id="lab"></trifecta-lab>
 
 **Things to try**
 

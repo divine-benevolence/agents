@@ -314,9 +314,10 @@ kbd {
 .content li::marker { color: var(--text-muted); }
 .content li > ul, .content li > ol { margin-top: 0.35rem; margin-bottom: 0.35rem; }
 
-/* Hide the GitHub-only "Back to Table of Contents" link on the site */
-.content > p:first-child:has(> a[href$="README.md"]),
-.content > .chapter-meta + p:has(> a[href$="README.md"]) { display: none; }
+/* Hide the GitHub-only "Back to Table of Contents" link at the top of each chapter;
+   the layout points README.md links at the homepage and marks them with data-toc. */
+.content > p:first-child:has(> a[data-toc]),
+.content > .chapter-meta + p:has(> a[data-toc]) { display: none; }
 
 .chapter-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.5rem; }
 .meta-dot { opacity: 0.6; }
