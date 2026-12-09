@@ -310,10 +310,10 @@ services:
 
 You know how to deploy. Now let's explore the **open source ecosystem** — the projects, tools, and communities that make the agent world tick.
 
-**Next: [Chapter 13 — Open Source Landscape →](./13_open_source_landscape.md)**
+**Next: [Chapter 13 — Open Source Landscape →](./21_open_source_landscape.md)**
 
 ---
 
-[← Previous: Chapter 11 — Agentic Design Patterns](./11_agentic_design_patterns.md) · [Next: Chapter 13 — Open Source Landscape →](./13_open_source_landscape.md)
+[← Previous: Chapter 11 — Agentic Design Patterns](./16_agentic_design_patterns.md) · [Next: Chapter 13 — Open Source Landscape →](./21_open_source_landscape.md)
 
 *Last updated: April 2026*

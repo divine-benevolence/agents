@@ -371,10 +371,10 @@ Real systems combine multiple patterns:
 
 Patterns tell you *how* to build. But how do you make agents reliable and observable in **production**? That's deployment.
 
-**Next: [Chapter 12 — Deployment & Production →](./12_deployment_and_production.md)**
+**Next: [Chapter 12 — Deployment & Production →](./17_production_and_runtime.md)**
 
 ---
 
-[← Previous: Chapter 10 — Build Your First Agent](./10_build_your_first_agent.md) · [Next: Chapter 12 — Deployment & Production →](./12_deployment_and_production.md)
+[← Previous: Chapter 10 — Build Your First Agent](./14_build_your_first_agent.md) · [Next: Chapter 12 — Deployment & Production →](./17_production_and_runtime.md)
 
 *Last updated: April 2026*

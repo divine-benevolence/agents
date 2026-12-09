@@ -1,102 +1,197 @@
 <!DOCTYPE html>
-<html lang="en">
+{%- assign page_slug = page.path | remove: '.md' | remove: '.html' -%}
+{%- assign all = site.data.chapters.chapters -%}
+{%- assign chapter = all | where: "slug", page_slug | first -%}
+{%- assign idx = -1 -%}
+{%- for c in all -%}{%- if c.slug == page_slug -%}{%- assign idx = forloop.index0 -%}{%- endif -%}{%- endfor -%}
+{%- if chapter -%}
+  {%- assign part = site.data.chapters.parts | where: "id", chapter.part | first -%}
+  {%- for p in site.data.chapters.parts -%}{%- if p.id == chapter.part -%}{%- assign part_num = forloop.index -%}{%- endif -%}{%- endfor -%}
+  {%- assign doc_title = chapter.num | append: " · " | append: chapter.title | append: " — " | append: site.title -%}
+  {%- assign doc_desc = chapter.summary -%}
+{%- elsif page.title -%}
+  {%- assign doc_title = page.title | append: " — " | append: site.title -%}
+  {%- assign doc_desc = page.description | default: site.description -%}
+{%- else -%}
+  {%- assign doc_title = site.title -%}
+  {%- assign doc_desc = site.description -%}
+{%- endif -%}
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% if page.title %}{{ page.title }} — {{ site.title }}{% else %}{{ site.title }}{% endif %}</title>
-  <meta name="description" content="{{ page.description | default: site.description }}">
+  <title>{{ doc_title }}</title>
+  <meta name="description" content="{{ doc_desc | escape }}">
+  <meta property="og:title" content="{{ doc_title | escape }}">
+  <meta property="og:description" content="{{ doc_desc | escape }}">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="{{ page.url | absolute_url }}">
+  <meta name="baseurl" content="{{ site.baseurl }}">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('agents:theme');
+        if (!t) t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/widgets.css' | relative_url }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2314b8a6'/><circle cx='11' cy='13' r='3' fill='%23062a26'/><circle cx='21' cy='13' r='3' fill='%23062a26'/><rect x='9' y='20' width='14' height='3' rx='1.5' fill='%23062a26'/></svg>">
+  <script type="module" src="{{ '/assets/js/main.js' | relative_url }}"></script>
 </head>
-<body>
-  <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle navigation">
-    <span></span>
-    <span></span>
-    <span></span>
-  </button>
+<body class="{% if page.page_type %}page-{{ page.page_type }}{% elsif chapter %}page-chapter{% else %}page-doc{% endif %}{% if page.wide %} page-wide{% endif %}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
 
-  <div class="layout" id="layout">
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-header">
-        <a href="{{ '/' | relative_url }}" class="logo">
-          <span class="logo-icon">🤖</span>
-          <span class="logo-text">Agents Guide</span>
-        </a>
+  <header class="topbar">
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <a href="{{ '/' | relative_url }}" class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="24" height="24"><rect width="32" height="32" rx="8" fill="currentColor"/><circle cx="11" cy="13" r="3" fill="var(--bg-base)"/><circle cx="21" cy="13" r="3" fill="var(--bg-base)"/><rect x="9" y="20" width="14" height="3" rx="1.5" fill="var(--bg-base)"/></svg>
+      </span>
+      <span class="brand-text">Agents<span class="brand-dim"> Guide</span></span>
+    </a>
+    <button class="search-trigger" id="searchTrigger" type="button" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span class="search-trigger-text">Search chapters &amp; terms</span>
+      <kbd class="search-kbd">⌘K</kbd>
+    </button>
+    <nav class="top-links" aria-label="Site">
+      <a href="{{ '/glossary' | relative_url }}" class="top-link{% if page.url contains 'glossary' %} active{% endif %}">Glossary</a>
+      <a href="{{ '/labs' | relative_url }}" class="top-link{% if page.url contains 'labs' %} active{% endif %}">Labs</a>
+      <a href="https://github.com/{{ site.repository }}" class="top-link icon-link" target="_blank" rel="noopener" aria-label="GitHub repository">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+      </a>
+    </nav>
+    <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Toggle light or dark theme">
+      <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>
+      <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" fill="currentColor"/></svg>
+    </button>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Chapters">
+      <div class="progress-card" id="progressCard">
+        <div class="progress-card-top">
+          <span class="progress-label">Your progress</span>
+          <span class="progress-count"><span id="progressDone">0</span>/{{ all.size }}</span>
+        </div>
+        <div class="progress-track"><span id="progressFill"></span></div>
       </div>
-
       <nav class="sidebar-nav">
-        {% for item in site.navigation %}
-          <a href="{{ item.url | relative_url }}"
-             class="nav-item{% if page.url == item.url or page.url == item.url | append: '/' %} active{% elsif page.url contains item.url and item.url != '/' %} active{% endif %}">
-            {{ item.title }}
+        <a href="{{ '/' | relative_url }}" class="nav-item nav-home{% if page.url == '/' %} active{% endif %}">Home</a>
+        {%- for p in site.data.chapters.parts %}
+        <div class="nav-part" data-color="{{ p.color }}">
+          <div class="nav-part-title">{{ p.title }}</div>
+          {%- for c in all %}{% if c.part == p.id %}
+          <a href="{{ '/' | append: c.slug | relative_url }}" class="nav-item{% if c.slug == page_slug %} active{% endif %}" data-slug="{{ c.slug }}"{% if c.slug == page_slug %} aria-current="page"{% endif %}>
+            <span class="nav-num">{{ c.num }}</span>
+            <span class="nav-title">{{ c.title }}</span>
+            {%- if c.new %}<span class="nav-badge">new</span>{% endif -%}
+            <span class="nav-check" aria-hidden="true"></span>
           </a>
-        {% endfor %}
+          {%- endif %}{% endfor %}
+        </div>
+        {%- endfor %}
+        <div class="nav-part">
+          <div class="nav-part-title">Explore</div>
+          <a href="{{ '/glossary' | relative_url }}" class="nav-item{% if page.url contains 'glossary' %} active{% endif %}"><span class="nav-num">Aa</span><span class="nav-title">Glossary &amp; concept map</span></a>
+          <a href="{{ '/labs' | relative_url }}" class="nav-item{% if page.url contains 'labs' %} active{% endif %}"><span class="nav-num">⚗</span><span class="nav-title">Interactive labs</span></a>
+        </div>
       </nav>
-
-      <div class="sidebar-footer">
-        <a href="https://github.com/divine-benevolence/agents" target="_blank" rel="noopener" class="github-link">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
-          </svg>
-          View on GitHub
-        </a>
-      </div>
     </aside>
-
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-    <main class="main-content">
-      <article class="content">
+    <main id="main" class="main">
+      <article class="content" {% if chapter %}data-chapter="{{ chapter.slug }}" data-num="{{ chapter.num }}"{% endif %}>
+        {%- if chapter %}
+        <div class="chapter-meta">
+          <span class="chip chip-{{ part.color }}">Part {{ part_num }} · {{ part.title }}</span>
+          <span class="meta-dot">·</span>
+          <span>{{ chapter.minutes }} min read</span>
+          {%- if chapter.lab %}<span class="meta-dot">·</span><a class="chip chip-lab" href="#lab">⚗ {{ chapter.lab }}</a>{% endif -%}
+          {%- if chapter.new %}<span class="chip chip-new">New in 2026 edition</span>{% endif -%}
+        </div>
+        {%- endif %}
+
         {{ content }}
+
+        {%- if chapter %}
+        <section class="chapter-end" aria-label="Chapter checkpoint">
+          {%- assign qkey = "c" | append: chapter.num -%}
+          {%- if site.data.quizzes[qkey] %}
+          <h2 id="check-your-understanding">Check your understanding</h2>
+          <quiz-check chapter="{{ qkey }}"></quiz-check>
+          {%- endif %}
+          <div class="mark-read">
+            <button class="btn btn-primary" id="markRead" data-slug="{{ chapter.slug }}" type="button">
+              <span class="when-unread">Mark chapter as read</span>
+              <span class="when-read">✓ Chapter complete</span>
+            </button>
+            <span class="mark-read-hint">Progress is saved in this browser only.</span>
+          </div>
+          <nav class="pager" aria-label="Chapter navigation">
+            {%- if idx > 0 %}{% assign pi = idx | minus: 1 %}{% assign prev = all[pi] %}
+            <a class="pager-link prev" href="{{ '/' | append: prev.slug | relative_url }}">
+              <span class="pager-dir">← Previous</span>
+              <span class="pager-title">{{ prev.num }} · {{ prev.title }}</span>
+            </a>
+            {%- else %}<span></span>{% endif %}
+            {%- assign ni = idx | plus: 1 %}{% assign next = all[ni] %}
+            {%- if next %}
+            <a class="pager-link next" href="{{ '/' | append: next.slug | relative_url }}">
+              <span class="pager-dir">Next →</span>
+              <span class="pager-title">{{ next.num }} · {{ next.title }}</span>
+            </a>
+            {%- endif %}
+          </nav>
+        </section>
+        {%- endif %}
       </article>
 
-      <footer class="content-footer">
+      <footer class="site-footer">
         <div class="footer-inner">
-          <a href="https://github.com/divine-benevolence/agents" target="_blank" rel="noopener">GitHub</a>
-          <span class="footer-sep">·</span>
           <span>{{ site.title }}</span>
           <span class="footer-sep">·</span>
-          <span>Last updated April 2026</span>
+          <span>by <a href="https://github.com/divine-benevolence" target="_blank" rel="noopener">{{ site.author }}</a></span>
+          <span class="footer-sep">·</span>
+          <a href="https://github.com/{{ site.repository }}" target="_blank" rel="noopener">Source on GitHub</a>
+          <span class="footer-sep">·</span>
+          <span>Updated {{ site.last_updated }}</span>
         </div>
       </footer>
     </main>
+
+    {%- unless page.wide %}
+    <aside class="toc-rail" aria-label="On this page">
+      <div class="toc-inner">
+        <div class="toc-title">On this page</div>
+        <nav id="toc"></nav>
+      </div>
+    </aside>
+    {%- endunless %}
   </div>
 
-  <script>
-    (function() {
-      var toggle = document.getElementById('sidebarToggle');
-      var sidebar = document.getElementById('sidebar');
-      var overlay = document.getElementById('sidebarOverlay');
-
-      function openSidebar() {
-        sidebar.classList.add('open');
-        overlay.classList.add('visible');
-        toggle.classList.add('active');
-      }
-
-      function closeSidebar() {
-        sidebar.classList.remove('open');
-        overlay.classList.remove('visible');
-        toggle.classList.remove('active');
-      }
-
-      toggle.addEventListener('click', function() {
-        if (sidebar.classList.contains('open')) {
-          closeSidebar();
-        } else {
-          openSidebar();
-        }
-      });
-
-      overlay.addEventListener('click', closeSidebar);
-
-      var activeLink = document.querySelector('.nav-item.active');
-      if (activeLink) {
-        activeLink.scrollIntoView({ block: 'nearest' });
-      }
-    })();
-  </script>
+  <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Search" hidden>
+    <div class="search-backdrop" data-close-search></div>
+    <div class="search-panel">
+      <div class="search-input-row">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="searchInput" type="search" placeholder="Try “compaction”, “swarm”, “A2A”, “lethal trifecta”…" autocomplete="off" spellcheck="false" aria-label="Search" aria-controls="searchResults">
+        <kbd>esc</kbd>
+      </div>
+      <div class="search-results" id="searchResults" role="listbox"></div>
+      <div class="search-foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span><span>Terms show definitions inline</span></div>
+    </div>
+  </div>
 </body>
 </html>

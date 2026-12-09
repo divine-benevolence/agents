@@ -342,10 +342,10 @@ llm = ChatOllama(model="llama3.3", temperature=0).bind_tools(tools)
 
 Now that you've built an agent hands-on, let's explore the **design patterns** that production agent systems use — patterns that will make your agents more robust, efficient, and maintainable.
 
-**Next: [Chapter 11 — Agentic Design Patterns →](./11_agentic_design_patterns.md)**
+**Next: [Chapter 11 — Agentic Design Patterns →](./16_agentic_design_patterns.md)**
 
 ---
 
-[← Previous: Chapter 9 — Agentic Frameworks](./09_agentic_frameworks.md) · [Next: Chapter 11 — Agentic Design Patterns →](./11_agentic_design_patterns.md)
+[← Previous: Chapter 9 — Agentic Frameworks](./13_agentic_frameworks.md) · [Next: Chapter 11 — Agentic Design Patterns →](./16_agentic_design_patterns.md)
 
 *Last updated: April 2026*

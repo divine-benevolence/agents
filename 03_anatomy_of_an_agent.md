@@ -136,7 +136,7 @@ tools = [{
 }]
 ```
 
-> **Deep dive**: [Chapter 5 — Tools & Function Calling](./05_tools_and_function_calling.md)
+> **Deep dive**: [Chapter 5 — Tools & Function Calling](./06_tools_mcp_and_skills.md)
 
 ## Pillar 3: Memory
 
@@ -159,7 +159,7 @@ The key challenge is **context window management** — as the conversation grows
 - **RAG**: Store everything in a vector DB, retrieve only what's relevant
 - **Hybrid**: Summarize old context + retrieve specific facts on demand
 
-> **Deep dive**: [Chapter 6 — Memory Systems](./06_memory_systems.md)
+> **Deep dive**: [Chapter 6 — Memory Systems](./07_memory_systems.md)
 
 ## Pillar 4: Planning
 
@@ -198,7 +198,7 @@ for step in plan:
         plan = agent.replan(result, remaining_steps)
 ```
 
-> **Deep dive**: [Chapter 7 — Planning & Reasoning](./07_planning_and_reasoning.md)
+> **Deep dive**: [Chapter 7 — Planning & Reasoning](./08_planning_and_reasoning.md)
 
 ## How It All Fits Together
 

@@ -273,10 +273,10 @@ relevant = memory.search("What framework should I use?", user_id="user_123")
 
 Memory gives agents knowledge. But an agent also needs to *reason* — to plan, decompose problems, and correct its own mistakes. That's planning.
 
-**Next: [Chapter 7 — Planning & Reasoning →](./07_planning_and_reasoning.md)**
+**Next: [Chapter 7 — Planning & Reasoning →](./08_planning_and_reasoning.md)**
 
 ---
 
-[← Previous: Chapter 5 — Tools & Function Calling](./05_tools_and_function_calling.md) · [Next: Chapter 7 — Planning & Reasoning →](./07_planning_and_reasoning.md)
+[← Previous: Chapter 5 — Tools & Function Calling](./06_tools_mcp_and_skills.md) · [Next: Chapter 7 — Planning & Reasoning →](./08_planning_and_reasoning.md)
 
 *Last updated: April 2026*

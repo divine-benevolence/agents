@@ -1,0 +1,186 @@
+# Single source of truth for chapter order, parts and metadata.
+# The layout matches the current page by `slug` (file name without .md).
+
+parts:
+  - id: foundations
+    title: "Foundations"
+    blurb: "What an agent is, where it came from, and the loop at its heart."
+    color: accent
+  - id: single
+    title: "Single-Agent Engineering"
+    blurb: "Context, tools, memory and reasoning: the craft of one good agent."
+    color: blue
+  - id: multi
+    title: "Multi-Agent Systems & Swarms"
+    blurb: "Subagents, orchestration, swarms and the protocols that connect agents."
+    color: purple
+  - id: build
+    title: "Building"
+    blurb: "Frameworks, hands-on builds and the patterns that recur in real systems."
+    color: green
+  - id: production
+    title: "Production"
+    blurb: "Runtime engineering, evaluation, and keeping agents safe."
+    color: orange
+  - id: beyond
+    title: "Beyond"
+    blurb: "How agentic models are trained, the ecosystem, and your career."
+    color: pink
+
+chapters:
+  - num: "01"
+    slug: 01_what_are_agents
+    title: "What Are Agents?"
+    part: foundations
+    minutes: 8
+    summary: "Workflows vs. agents, the autonomy spectrum, and when an agent is the wrong tool."
+  - num: "02"
+    slug: 02_history_and_evolution
+    title: "History & Evolution"
+    part: foundations
+    minutes: 10
+    summary: "From ELIZA to ReAct to reasoning models, protocols and swarms in 2026."
+  - num: "03"
+    slug: 03_anatomy_of_an_agent
+    title: "Anatomy of an Agent"
+    part: foundations
+    minutes: 12
+    summary: "Model + harness: the LLM, context, tools, memory and planning that make an agent."
+  - num: "04"
+    slug: 04_the_agent_loop
+    title: "The Agent Loop"
+    part: foundations
+    minutes: 12
+    summary: "Observe → think → act, stop conditions, interleaved thinking and steering."
+    lab: "Agent loop stepper"
+  - num: "05"
+    slug: 05_context_engineering
+    title: "Context Engineering"
+    part: single
+    minutes: 16
+    summary: "Curating every token the model sees: rot, compaction, caching, just-in-time retrieval."
+    new: true
+    lab: "Context window playground"
+  - num: "06"
+    slug: 06_tools_mcp_and_skills
+    title: "Tools, MCP & Skills"
+    part: single
+    minutes: 16
+    summary: "Tool design, function calling, code as action, computer use, MCP, Agent Skills and hooks."
+    redirect_from: 05_tools_and_function_calling
+  - num: "07"
+    slug: 07_memory_systems
+    title: "Memory Systems"
+    part: single
+    minutes: 14
+    summary: "Working, episodic, semantic and procedural memory; agentic RAG and memory tools."
+    redirect_from: 06_memory_systems
+  - num: "08"
+    slug: 08_planning_and_reasoning
+    title: "Planning & Reasoning"
+    part: single
+    minutes: 15
+    summary: "Reasoning models, CoT, ReAct, plan-and-execute, LLMCompiler, Reflexion and plan mode."
+    redirect_from: 07_planning_and_reasoning
+  - num: "09"
+    slug: 09_multi_agent_systems
+    title: "Multi-Agent Systems"
+    part: multi
+    minutes: 16
+    summary: "Why and when to go multi-agent, the primitives, and every major topology."
+    redirect_from: 08_multi_agent_systems
+    lab: "Orchestration playground"
+  - num: "10"
+    slug: 10_orchestration_engineering
+    title: "Orchestration Engineering"
+    part: multi
+    minutes: 16
+    summary: "Task graphs, scheduling, claiming, effort scaling, aggregation, failure handling."
+    new: true
+  - num: "11"
+    slug: 11_agent_swarms
+    title: "Agent Swarms"
+    part: multi
+    minutes: 15
+    summary: "Decentralised agents at scale: stigmergy, shared task boards, agent teams, parallel RL."
+    new: true
+    lab: "Swarm simulator"
+  - num: "12"
+    slug: 12_agent_interoperability
+    title: "Agent Interoperability"
+    part: multi
+    minutes: 12
+    summary: "MCP vs. A2A, AG-UI, AGENTS.md, Agent Skills and the Agentic AI Foundation."
+    new: true
+  - num: "13"
+    slug: 13_agentic_frameworks
+    title: "Agentic Frameworks & SDKs"
+    part: build
+    minutes: 15
+    summary: "Claude Agent SDK, OpenAI Agents SDK, Google ADK, LangGraph, CrewAI and more, compared."
+    redirect_from: 09_agentic_frameworks
+  - num: "14"
+    slug: 14_build_your_first_agent
+    title: "Build Your First Agent"
+    part: build
+    minutes: 20
+    summary: "A research assistant from a raw loop, then with an SDK and LangGraph."
+    redirect_from: 10_build_your_first_agent
+  - num: "15"
+    slug: 15_build_a_multi_agent_orchestrator
+    title: "Build a Multi-Agent Orchestrator"
+    part: build
+    minutes: 22
+    summary: "Hands-on: a lead agent that plans, fans out parallel workers and synthesises."
+    new: true
+  - num: "16"
+    slug: 16_agentic_design_patterns
+    title: "Agentic Design Patterns"
+    part: build
+    minutes: 16
+    summary: "Chaining, routing, parallelisation, evaluator-optimizer, long-running harnesses."
+    redirect_from: 11_agentic_design_patterns
+    lab: "Architecture picker"
+  - num: "17"
+    slug: 17_production_and_runtime
+    title: "Production & Runtime"
+    part: production
+    minutes: 16
+    summary: "Durable execution, permissions, observability, cost levers and reliability."
+    redirect_from: 12_deployment_and_production
+  - num: "18"
+    slug: 18_evaluation
+    title: "Evaluating Agents"
+    part: production
+    minutes: 14
+    summary: "Outcome vs. trajectory evals, LLM judges, pass@k vs. pass^k, benchmarks."
+    new: true
+  - num: "19"
+    slug: 19_safety_and_security
+    title: "Safety & Security"
+    part: production
+    minutes: 16
+    summary: "Prompt injection, the lethal trifecta, OWASP agentic risks and real defences."
+    new: true
+    lab: "Lethal trifecta lab"
+  - num: "20"
+    slug: 20_training_agentic_models
+    title: "How Agentic Models Are Trained"
+    part: beyond
+    minutes: 13
+    summary: "Agentic RL, environments, verifiable rewards, reward hacking and parallel-agent RL."
+    new: true
+  - num: "21"
+    slug: 21_open_source_landscape
+    title: "Open Source Landscape"
+    part: beyond
+    minutes: 10
+    summary: "Curated frameworks, agent apps, protocols, memory, evals and benchmarks."
+    redirect_from: 13_open_source_landscape
+  - num: "22"
+    slug: 22_career_guide
+    title: "Career Guide"
+    part: beyond
+    minutes: 12
+    summary: "Skills roadmap, portfolio projects, interview topics and an action plan."
+    redirect_from: 14_career_guide
