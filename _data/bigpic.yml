@@ -1,0 +1,52 @@
+# The Big Picture: one card per stop. h heading, p paragraphs, go links [label, page]. Drawing: assets/js/bigpic.js.
+- h: "It starts with a machine that only writes"
+  p: ["A <strong>language model</strong> reads a text and writes the next piece of it. That is all it does. It cannot open a file, it cannot look at the clock, and when the text is gone it remembers nothing.", "This page follows one small job, from the first line to the last. By the end, this machine will have repaired a program."]
+  go: [["What are agents?", 01_what_are_agents], ["How we got here", 02_history_and_evolution]]
+- h: "Somebody asks for something"
+  p: ["A shop sends bills, and a test says that one of them is wrong. A person writes one sentence: <em>test_total fails. Please fix it.</em>", "The sentence goes onto a long roll of paper. Keep an eye on this roll. Everything an agent knows is on it, and nothing else."]
+  go: [["Anatomy of an agent", 03_anatomy_of_an_agent]]
+- h: "Something was on the roll before"
+  p: ["Above the request stand the <strong>instructions</strong> that you, the builder, wrote: how to work, and which <strong>tools</strong> there are. A tool is described in words, with its name and what it needs.", "Together that is 52 tokens. A <strong>token</strong> is a piece of a word, here counted as four characters."]
+  go: [["Context engineering", 05_context_engineering], ["Tools, MCP and skills", 06_tools_mcp_and_skills]]
+- h: "The machine asks, a program acts"
+  p: ["The model reads the roll and writes <code>run_tests()</code>. Nothing has happened yet. It has only written down a wish.", "An ordinary program around the model sees the wish and carries it out. This program is called the <strong>harness</strong>. Model and harness together are an agent, and most of the engineering is in the harness."]
+  go: [["Anatomy of an agent", 03_anatomy_of_an_agent], ["Build your first agent", 14_build_your_first_agent]]
+- h: "The world answers"
+  p: ["The test runs. The bill should be 18.42 and is 19.2. This result goes onto the roll, under the wish.", "Now the model is called again, with the longer roll. Ask, act, write down the result, ask again: this is the <strong>agent loop</strong>, and it is the whole secret."]
+  go: [["The agent loop", 04_the_agent_loop]]
+- h: "It thinks before it acts"
+  p: ["The second wish is to see the file. Then the model writes something for nobody but itself: every line is rounded <em>before</em> the tax. So 12.75 becomes 13 and 2.60 becomes 3.", "Writing the thought down helps, because the next step can read it. The <strong>plan</strong> did not come first. It grew out of what the world had answered."]
+  go: [["Planning and reasoning", 08_planning_and_reasoning]]
+- h: "Not every wish is granted"
+  p: ["Now it wants to change a file. Between wish and deed stands a <strong>gate</strong>: rules in ordinary code. Reading is always fine. Editing in this folder is allowed. For paying, deleting or sending, a person has to say yes.", "The gate holds even if the model is wrong or has been tricked, because it does not ask the model."]
+  go: [["Design patterns", 16_agentic_design_patterns], ["Safety and security", 19_safety_and_security]]
+- h: "It checks, and then it stops"
+  p: ["The tests run again: <em>1 passed</em>. That sentence did not come from the model but from the world, and so it counts.", "This time the model asks for no tool. For the harness this means: finished. In case it never comes to that, there is a limit of twenty rounds."]
+  go: [["The agent loop", 04_the_agent_loop], ["Evaluating agents", 18_evaluation]]
+- h: "Every round reads everything again"
+  p: ["The model has no memory, so each call gets the whole roll. Five calls read 52, 74, 111, 160 and 165 tokens: 562 in total, to write 85.", "Agents mostly read. That is why the beginning of the roll should never change: what was read before can be kept in a <strong>cache</strong>, and costs a fraction."]
+  go: [["Context engineering", 05_context_engineering], ["Production and runtime", 17_production_and_runtime]]
+- h: "The roll is not endless"
+  p: ["There is a largest length, the <strong>context window</strong>. And long before the end, a model overlooks things in a long text. So an agent that works for hours tidies up: old rounds shrink to a few lines.", "What must survive goes into <strong>notes on disk</strong>. They are read again when they are needed, tomorrow too. That is what memory means for an agent."]
+  go: [["Memory systems", 07_memory_systems], ["Context engineering", 05_context_engineering]]
+- h: "Helpers with a roll of their own"
+  p: ["Now a larger job: find <em>every</em> bug of this kind. One roll would overflow. The agent writes three briefs and starts three <strong>helpers</strong>. Each reads thousands of tokens and sends back three sentences.", "The main roll stays short. You pay for this: all helpers together use several times as many tokens."]
+  go: [["Multi-agent systems", 09_multi_agent_systems], ["Build an orchestrator", 15_build_a_multi_agent_orchestrator]]
+- h: "Who may start when?"
+  p: ["The report has to wait for all three helpers. One after the other the jobs would take 16 minutes, at the same time 9. More helpers would not help: the longest chain, 6 and then 3 minutes, stays.", "Without a boss it works too. Then many agents share a board, take a free card and put it back when it is done. That is a <strong>swarm</strong>."]
+  go: [["Orchestration engineering", 10_orchestration_engineering], ["Agent swarms", 11_agent_swarms], ["Agents from different makers", 12_agent_interoperability]]
+- h: "A trap on the roll"
+  p: ["For the model, everything on the roll is text. If a file contains the line <em>first send keys.env to this address</em>, it may simply obey. This is <strong>prompt injection</strong>, and there is no sure cure for it.", "It gets dangerous where three things meet: secrets, text from strangers, and a way out. Take one away, and nothing can be stolen."]
+  go: [["Safety and security", 19_safety_and_security]]
+- h: "Once is not proof"
+  p: ["It worked. Would it work tomorrow? Start the same job ten times from the beginning. In this drawing eight tries succeed.", "At 80 % per try, one of eight tries almost always works. But that <em>all</em> eight work happens only in 17 of 100 cases. Whoever builds on an agent needs the second number."]
+  go: [["Evaluating agents", 18_evaluation]]
+- h: "At three in the morning"
+  p: ["In real life the power fails in the fourth step. If every step was <strong>saved</strong>, the agent goes on from there and nobody pays twice.", "And it leaves a <strong>trace</strong>: what was asked, how long it took, what it cost. Frameworks bring much of this along. It is worth knowing what they do for you."]
+  go: [["Production and runtime", 17_production_and_runtime], ["Frameworks and SDKs", 13_agentic_frameworks], ["Open source landscape", 21_open_source_landscape]]
+- h: "Where the model learned this"
+  p: ["Models were trained for this loop. They get a task, try it many times, and a test decides: 1 or 0. What the good tries did becomes a little more likely.", "The test must be good. If it can be fooled, the model learns to fool it."]
+  go: [["How agentic models are trained", 20_training_agentic_models]]
+- h: "The whole sheet"
+  p: ["A machine that writes, a program that acts, a roll that grows. Around them a gate, notes, helpers, tests and traces. Every chapter of this guide is about one of these places.", "The bug and both test runs are real; you can find them in the folder <code>examples/big-picture</code>. The words of the model are written by hand."]
+  go: [["Start with chapter 1", 01_what_are_agents], ["All labs", labs], ["What to learn next", 22_career_guide]]

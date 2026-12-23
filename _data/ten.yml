@@ -1,0 +1,70 @@
+# Each chapter told to a ten-year-old. Shown at the end of the page by _includes/ten.html. Key: file name. a: paragraphs, t: something to try.
+big_picture:
+  a: ["Imagine a very clever friend who is locked in a room. They can only push notes under the door. You push one in: the lamp is broken. A note comes out: please press the switch. You press it and write what happened. So it goes back and forth until the lamp is on.", "The friend in the room is the computer model. You are the program outside that has hands. Together you can repair a lamp, and neither of you could do it alone."]
+  t: "Play it. One of you sits behind a door and may only write notes. The other does exactly what the notes say and writes back what happened. Can you build a tower of cups?"
+01_what_are_agents:
+  a: ["A recipe tells you every step. If the eggs are missing, the recipe does not help you. A cook looks into the fridge and thinks of something else.", "A normal program is like the recipe. An agent is like the cook: it gets a goal, tries something, looks what happened and decides what to do next. That is useful, but the cook can also make a mess, so often a recipe is the better choice."]
+  t: "Write down the steps for making a sandwich. Let somebody follow them exactly, without thinking. At which step would they have needed a cook?"
+02_history_and_evolution:
+  a: ["Sixty years ago there was a program that pretended to listen. If you said you were sad, it asked why you were sad. It understood nothing.", "People have wanted helpers like this for a long time. The ideas were there, but the machines could not read well enough. Now they can, and an old idea suddenly works."]
+  t: "Play this old program with a friend. Turn everything they say into a question. How long does it take until they notice?"
+03_anatomy_of_an_agent:
+  a: ["A horse is strong, but alone it pulls no cart. It needs a harness, reins and somebody who knows the way.", "The clever model is the horse. The harness is the program around it: it gives it tools, reminds it of the task and says stop. If the cart goes the wrong way, it is often the harness and not the horse."]
+  t: "Think of a robot that waters plants. List what it has to know, what it may touch, and when it must stop."
+04_the_agent_loop:
+  a: ["You look for your shoes in the dark. You feel around, touch something, think: too soft, that is the cat. You reach somewhere else. Feel, think, reach, and again, until you have the shoes.", "An agent works in just this way. And like you, it needs a point where it gives up and turns on the light."]
+  t: "Close your eyes and find three things on the table. Say aloud each time: I touched this, so now I do that. How many rounds did you need?"
+05_context_engineering:
+  a: ["Your desk is small. If everything lies on it, you will not find your pencil. If too little lies on it, you keep getting up.", "An agent has a desk too, made of text. The art is to put just the right things on it, clear away old papers, and write down what is important before it goes into the bin."]
+  t: "Clear your desk completely. Now put back only what you need for one piece of homework. What did you fetch later? What did you never touch?"
+06_tools_mcp_and_skills:
+  a: ["A toolbox with two hundred tools, all without a label, is worse than one with five and good labels.", "An agent chooses its tools by reading the labels. So people who build agents write them very carefully: what it does, when you use it, and what to do if it goes wrong. And there is one kind of plug that fits everywhere, so that you do not have to build each tool anew."]
+  t: "Write labels for five things in the kitchen, for someone who has never been in one. Does a friend pick the right thing by the label alone?"
+07_memory_systems:
+  a: ["There is a man who forgets everything each night. In the evening he writes a letter to himself, and in the morning he reads it. So he can go on where he stopped.", "Agents do it the same way. They write notes, and they search them later. The difficult part is not writing but choosing: which note will I need tomorrow?"]
+  t: "Tonight, write three sentences for yourself tomorrow morning. After breakfast, check: was what you needed in them?"
+08_planning_and_reasoning:
+  a: ["If you go to the next room, you do not need a plan. If you go on holiday, you do. But even the best plan has to change when it rains.", "An agent writes itself a list, does the first thing, looks, and changes the list. It gets better at this if someone else checks its work. Checking yourself is hard, for you too."]
+  t: "Plan the way to a friend's house in five steps. Then someone blocks one road. How many of your steps can stay?"
+09_multi_agent_systems:
+  a: ["If ten people look for a lost ball in a field, it goes fast. If ten people write one story together, it becomes a mess.", "It is the same with agents. Searching can be shared. Deciding is better left to one. And ten helpers also eat ten times as much."]
+  t: "Write a story with two friends where each writes every third sentence and sees only the last one. Then read it out. What went wrong?"
+10_orchestration_engineering:
+  a: ["You cook for a party. The potatoes need forty minutes, the salad ten. If you start with the salad, everyone waits. More cooks do not make the potatoes faster.", "Somebody has to see what depends on what, who does which job, and what happens if somebody drops a bowl. That is the work of the one with the list."]
+  t: "Write down the steps for breakfast and draw arrows: this must be done before that. Which chain is the longest? You cannot be faster than that."
+11_agent_swarms:
+  a: ["Ants have no boss who tells each one where to go. An ant that has found food leaves a scent. The others smell it and follow.", "Agents can work like that too. They share a board, take a card, do the job and pin the result up. Nobody has to know everything. But somebody has to check whether the results are right."]
+  t: "Hide ten coins and let four people search without talking. They may only leave paper arrows. Is it faster than without arrows?"
+12_agent_interoperability:
+  a: ["In the past every phone had its own plug. In a drawer full of cables, none fitted. Then people agreed on one.", "Agents need such agreements as well: how they talk to tools, how they talk to each other, and how they show who they are. Then an agent from one company can work with one from another."]
+  t: "Invent five hand signs with a friend. Now a third one joins who has five of their own. How many do you have to learn, and what if you had agreed on the same five?"
+13_agentic_frameworks:
+  a: ["You can bake a cake from flour and eggs. You can take a baking mix. Or you can buy a cake. All three are cake, but only with the first do you know what is in it.", "For agents there are such boxes too. They save work. It is good to have baked one yourself before you choose."]
+  t: "Compare a pack of baking mix with a recipe. What did somebody already do for you? What can you no longer change?"
+14_build_your_first_agent:
+  a: ["The first bicycle you repair yourself has no bell and squeaks. But afterwards you know how a bicycle works.", "Your first agent is short, just a few pages. It looks things up in a folder and says where it found them. And a small program checks whether that is true. You do not have to believe the agent, you can look."]
+  t: "Answer three questions with an encyclopedia and write the page number for each. Let a friend check. Was everything where you said?"
+15_build_a_multi_agent_orchestrator:
+  a: ["A teacher sends four groups into the forest: one looks at leaves, one at tracks. In the end the teacher makes one poster out of it.", "It works only if each group knows exactly what to bring back, if nobody gets lost for ever, and if the teacher checks the findings. The part of the teacher is a program here, and it is mostly quite ordinary."]
+  t: "Give two friends each a search task on a slip of paper, without explaining anything aloud. Did they bring what you meant? How would you write the slip now?"
+16_agentic_design_patterns:
+  a: ["For tying things there are a handful of knots. Whoever knows them does not have to invent one each time, but looks: which one fits here?", "For agents there are such knots as well: one after the other, several at once, one writes and one checks. The simplest that holds is the best one."]
+  t: "Write a birthday card in two ways: once alone, once so that one writes and another improves it, twice in turn. Was the second card worth the effort?"
+17_production_and_runtime:
+  a: ["A soap-box car that rolls down the garden once is great. A bus that has to come every morning is something else. It needs brakes, spare tyres and someone who notices when it is late.", "An agent that works for many people is like the bus. It saves its place after every step, tries again when something fails, and writes down what it did."]
+  t: "Build a long row of dominoes, but leave a gap after every ten. What happens now if you bump into it by accident? That is a checkpoint."
+18_evaluation:
+  a: ["You hit the basket once. Are you good at it? You only know after twenty throws. And hitting once in twenty is something quite different from hitting twenty times in a row.", "Agents are tested like that too: the same job again and again, always from the start. And you look at the ball, not at how beautiful the throw was."]
+  t: "Throw a ball of paper into a bin ten times. How often did you hit? How long was your longest run without a miss? Which number would you rather tell?"
+19_safety_and_security:
+  a: ["A messenger does everything that is written on a piece of paper. That is practical. But if a thief puts a note into the bag, he does that as well.", "An agent reads letters, websites and files, and in each there could be such a note. So you do not give it the key to the safe and the open door at the same time. And a locked door is better than a stern warning."]
+  t: "Write a friend a letter with a hidden order in the middle, such as: clap now. Do they do it while reading aloud? How could one protect oneself?"
+20_training_agentic_models:
+  a: ["Nobody can explain to you how to ride a bicycle. You try, you fall, you try again. What went well, you do more often.", "Models learn the same way: many tries, and at the end a test says yes or no. If the test is bad, they learn nonsense. If you got a sweet for every tidy room, you would soon push everything under the bed."]
+  t: "Think up a reward for reading. How could someone collect it without reading? Change the rule until that no longer works."
+21_open_source_landscape:
+  a: ["Some people build something and give away the building plan. Everybody may look, use it and improve it.", "But a plan that nobody has looked after for a year is like a playground without an inspection. So look first who takes care of it, and not only how many people think it is nice."]
+  t: "Look at a toy or a bicycle: who would repair it if it broke? For which of your things is there no one?"
+22_career_guide:
+  a: ["If you say you can do a handstand, people nod. If you do one, they believe you.", "It is the same with this job. Build something small that really works, write down where it failed and how you found out. That tells more than any title."]
+  t: "Choose something you can do well. How could you show it to someone who does not know you in one minute, without saying that you are good at it?"

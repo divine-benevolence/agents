@@ -37,6 +37,7 @@ optional_front_matter:
 # the site has its own homepage (index.html).
 exclude:
   - README.md
+  - CLAUDE.md
   - Gemfile
   - Gemfile.lock
   - vendor

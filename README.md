@@ -10,6 +10,8 @@
 - **7 interactive labs**: the agent loop, the context window, multi-agent orchestration, swarms, architecture choice, pass@k vs pass^k, and the lethal trifecta.
 - **A glossary of 268 terms**, with a concept map of how they connect and spaced-repetition flashcards.
 - **110 end-of-chapter questions**, each with an explanation.
+- **[The Big Picture](https://divine-benevolence.github.io/agents/big_picture.html)**: one small job, from the request to the finished repair, on one roll of paper.
+- A summary for a ten-year-old at the end of every chapter, with something to try.
 - **5 runnable projects** in [`examples/`](./examples), each with offline tests that need no API key.
 
 ## Who this is for
@@ -100,6 +102,7 @@ Each lab models a real engineering trade-off with simplified, illustrative numbe
 
 | Example | What it is | Chapter |
 |---|---|---|
+| [`big-picture`](./examples/big-picture) | The rounding bug that the agent repairs on [The Big Picture](https://divine-benevolence.github.io/agents/big_picture.html), with its test | The Big Picture |
 | [`first_agent`](./examples/first_agent) | A research assistant that answers questions about a folder of documents with checked citations; an eval, offline tests and a Claude Agent SDK version | [14](./14_build_your_first_agent.md) |
 | [`mcp_notes`](./examples/mcp_notes) | An MCP server over a folder of notes, with elicitation, and an agent that uses it | [6](./06_tools_mcp_and_skills.md) |
 | [`multi_agent_orchestrator`](./examples/multi_agent_orchestrator) | A lead agent that plans a task graph, runs parallel workers and synthesises a report | [15](./15_build_a_multi_agent_orchestrator.md) |

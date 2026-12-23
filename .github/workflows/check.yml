@@ -1,0 +1,23 @@
+name: Check site
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with: { ruby-version: '3.3', bundler-cache: true }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pyyaml pytest
+      - run: python3 scripts/check_data.py
+      - run: python3 scripts/build_sources.py --check
+      - run: node scripts/test_bigpic.js
+      - run: bundle exec jekyll build --baseurl /agents
+      - run: python3 scripts/check_site.py _site /agents
+      # the bug of the Big Picture: the test has to fail as shown, and pass after the edit
+      - run: |
+          cd examples/big-picture
+          python -m pytest -q --tb=short | tee /tmp/out || true
+          grep -q 'assert 19.2 == 18.42' /tmp/out
+          sed -i 's/round(qty \* price)/qty * price/' invoice.py && python -m pytest -q

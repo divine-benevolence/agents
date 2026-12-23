@@ -9,12 +9,19 @@ const content = $('.content');
 // ---------------------------------------------------------------------
 // Theme
 // ---------------------------------------------------------------------
-$('#themeToggle')?.addEventListener('click', () => {
-  const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-  document.documentElement.setAttribute('data-theme', next);
-  try { localStorage.setItem('agents:theme', next); } catch (e) { /* ignore */ }
-  document.dispatchEvent(new CustomEvent('agents:theme', { detail: next }));
-});
+const prefs = $('#prefs'), prefsBtn = $('#prefsOpen');
+const setPrefs = (open) => { if (!prefs) return; prefs.hidden = !open; prefsBtn.setAttribute('aria-expanded', String(open)); };
+const paintTheme = () => $$('.pf-themes button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.v === document.documentElement.getAttribute('data-theme'))));
+prefsBtn?.addEventListener('click', (e) => { e.stopPropagation(); setPrefs(prefs.hidden); });
+document.addEventListener('click', (e) => { if (prefs && !prefs.hidden && !prefs.contains(e.target)) setPrefs(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setPrefs(false); });
+$$('.pf-themes button').forEach((b) => b.addEventListener('click', () => {
+  document.documentElement.setAttribute('data-theme', b.dataset.v);
+  try { localStorage.setItem('agents:theme', b.dataset.v); } catch (e) { /* ignore */ }
+  document.dispatchEvent(new CustomEvent('agents:theme', { detail: b.dataset.v }));
+  paintTheme();
+}));
+paintTheme();
 
 // ---------------------------------------------------------------------
 // Mobile sidebar
