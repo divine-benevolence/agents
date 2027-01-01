@@ -32,3 +32,11 @@ python3 scripts/check_site.py _site /agents       # the rules above, and every i
 - `assets/css/style.css` has the Night and Day themes, `themes.css` the other four and the `--t-*` colours of the drawing.
 - `warmth.js` (the sepia slider) and `footbar.js` (star, bookmark, share, cite, visitor count) are the same file in every
   guide: change them everywhere at once. `_includes/seo.html` writes the preview card and citation tags.
+
+## Languages
+
+- The chapters are written in English only. `assets/js/i18n.js` shows them in Chinese, block by block, from the generated dictionaries in
+  `i18n/zh/`. It is the same file in every guide: change it everywhere at once. Never edit a dictionary by hand.
+- After an edit the changed paragraph shows in English until the dictionaries are made again. How:
+  `scripts/guides-i18n/README.md` in `divine-benevolence.github.io`.
+- `translate="no"` on an element keeps it, and all inside it, in English.
